@@ -39,7 +39,7 @@ export default async function AttemptResultPage({
           className="btn mt-6 inline-flex"
           href="/simulacro"
         >
-          Iniciar otro intento
+          Volver a Mis pruebas
         </Link>
       </main>
     );

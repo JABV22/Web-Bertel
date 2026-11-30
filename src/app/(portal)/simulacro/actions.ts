@@ -14,6 +14,9 @@ export async function startAssessmentAction(assessmentId: string) {
     p_assessment_id: assessmentId,
   });
 
+  if (error?.message === "ASSESSMENT_RETRY_REQUIRED") {
+    return { ok: false as const, message: "Ya utilizaste tu intento. Administración debe habilitar otro." };
+  }
   if (error?.message === "ASSESSMENT_ACCESS_DISABLED") {
     return { ok: false as const, message: "El acceso a este simulacro está deshabilitado." };
   }

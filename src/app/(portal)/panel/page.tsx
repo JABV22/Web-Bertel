@@ -45,9 +45,10 @@ export default async function PanelPage() {
     const isSubmitted = assessment.studentStatus === "submitted";
     const isCompleted = assessment.studentStatus === "completed";
     const canStart = assessment.accessEnabled && (roles.includes("admin") || roles.includes("estudiante"));
+    const retryAvailable = canStart && assessment.retryGranted && (isCompleted || isSubmitted) && assessment.assessmentStatus === "published";
     const isUnpublished = assessment.assessmentStatus !== "published";
     const hasQuestions = assessment.questionCount > 0;
-    const status: TestCardData["status"] = isInProgress
+    const status: TestCardData["status"] = retryAvailable ? "available" : isInProgress
       ? "in-progress"
       : isSubmitted
         ? "submitted"
@@ -60,7 +61,7 @@ export default async function PanelPage() {
     return {
       id: assessment.id,
       status,
-      statusLabel: isInProgress
+      statusLabel: retryAvailable ? "Intento adicional disponible" : isInProgress
         ? "En curso"
         : isSubmitted
           ? "Entrega recibida · nota pendiente"
@@ -78,7 +79,7 @@ export default async function PanelPage() {
       ...(assessment.description
         ? { description: assessment.description }
         : {}),
-      actionLabel: isInProgress
+      actionLabel: retryAvailable ? "Ver prueba" : isInProgress
         ? "Continuar"
         : isSubmitted
           ? "Ver estado"
@@ -87,8 +88,7 @@ export default async function PanelPage() {
             : status === "unavailable"
               ? "No disponible"
               : "Ver prueba",
-      actionHref:
-        isInProgress && assessment.attemptId
+      actionHref: retryAvailable ? `/simulacro#prueba-${assessment.id}` : isInProgress && assessment.attemptId
           ? `/simulacro/${assessment.attemptId}`
           : (isSubmitted || isCompleted) && assessment.attemptId
             ? `/resultados/${assessment.attemptId}`

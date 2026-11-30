@@ -19,6 +19,9 @@ const messages: Record<string, string> = {
   CANNOT_CHANGE_OWN_ROLE: "Tu rol debe cambiarlo otro administrador.",
   INVALID_USER_DATA: "Revisa los datos de registro.",
   INVALID_ROLE: "El rol no es v\u00e1lido.",
+  ASSESSMENT_ACCESS_DISABLED: "El simulacro debe estar publicado y habilitado para el estudiante.",
+  ASSESSMENT_ATTEMPT_IN_PROGRESS: "El estudiante tiene un intento en curso.",
+  ASSESSMENT_NO_COMPLETED_ATTEMPT: "El estudiante todavía no tiene una entrega registrada en este simulacro.",
   STUDENT_ROLE_REQUIRED: "Asigna primero el rol Estudiante.",
   TEACHER_ROLE_REQUIRED: "Asigna primero el rol Profesor.",
 };
@@ -112,6 +115,16 @@ export async function updateUserAccess(_previous: Feedback, data: FormData): Pro
     revalidatePath("/simulacro");
     revalidatePath(`/simulacro/revision/${resource}`);
     return { ok: true, message: "Permiso de revisión actualizado." };
+  } else if (uuid.test(resource) && action === "assessment_grant_retry") {
+    const { error } = await supabase.rpc("bertel_admin_grant_extra_attempt", {
+      p_user: user, p_assessment: resource,
+    });
+    if (error?.code === "PGRST202") return { ok: false, message: "Falta aplicar la migración de intentos adicionales en Supabase." };
+    if (error) return failed(error.message, error.code);
+    revalidatePath(managementPath);
+    revalidatePath("/panel");
+    revalidatePath("/simulacro");
+    return { ok: true, message: "Hay un intento adicional disponible para este estudiante." };
   } else if (uuid.test(resource) && ["assessment_enable", "assessment_disable"].includes(action)) {
     mutation = supabase.rpc("bertel_admin_set_assessment", {
       p_user: user, p_assessment: resource, p_enabled: action === "assessment_enable",

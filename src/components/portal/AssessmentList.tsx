@@ -12,6 +12,9 @@ type Assessment = {
   durationMinutes: number;
   status: string;
   canStart: boolean;
+  activeAttemptId: string | null;
+  finishedAttemptId: string | null;
+  retryGranted: boolean;
   canReview: boolean;
   questionCount: number;
 };
@@ -71,18 +74,23 @@ export function AssessmentList({ assessments }: { assessments: Assessment[] }) {
                     Disponible para revisar
                   </Link>
                 )}
-                {assessment.status === "published" && assessment.canStart && assessment.questionCount > 0 ? (
+                {assessment.finishedAttemptId && (
+                  <Link className="btn btn--sm btn--linea" href={`/resultados/${assessment.finishedAttemptId}`}>Ver entrega</Link>
+                )}
+                {assessment.activeAttemptId ? (
+                  <Link className="btn btn--sm" href={`/simulacro/${assessment.activeAttemptId}`}>Continuar</Link>
+                ) : assessment.status === "published" && assessment.canStart && assessment.questionCount > 0 ? (
                   <button
                     className="btn btn--sm"
                     type="button"
                     disabled={startingId !== null}
                     onClick={() => void startAssessment(assessment.id)}
                   >
-                    {startingId === assessment.id ? "Iniciando…" : "Comenzar"}
+                    {startingId === assessment.id ? "Iniciando…" : assessment.retryGranted ? "Iniciar intento adicional" : "Comenzar"}
                   </button>
                 ) : (!assessment.canReview || assessment.questionCount === 0) && (
                   <span className="text-sm text-gris-texto">
-                    {assessment.questionCount === 0 ? "Sin preguntas" : "No disponible"}
+                    {assessment.finishedAttemptId ? "Intento utilizado" : assessment.questionCount === 0 ? "Sin preguntas" : "No disponible"}
                   </span>
                 )}
               </div>
