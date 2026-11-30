@@ -165,33 +165,69 @@ export async function getAdminAssessments() {
 
 type QuestionAsset = { id: string; asset_url: string; alt_text: string };
 
+async function signQuestionImages(
+  supabase: Awaited<ReturnType<typeof requireRole>>["supabase"],
+  assets: QuestionAsset[],
+) {
+  const storageUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const storageOrigin = storageUrl && URL.canParse(storageUrl) ? new URL(storageUrl).origin : null;
+  const resolved = new Map<string, string>();
+  const byBucket = new Map<string, Map<string, Set<string>>>();
+
+  for (const { asset_url: source } of assets) {
+    if (!URL.canParse(source)) continue;
+    const url = new URL(source);
+    if (url.protocol !== "https:") continue;
+    const match = url.pathname.match(/^\/storage\/v1\/object\/(authenticated|public)\/([^/]+)\/(.+)$/);
+    if (!match || (match[1] === "public" && match[2] !== "SIMULACROS")) {
+      resolved.set(source, source);
+      continue;
+    }
+    if (url.origin !== storageOrigin) continue;
+    try {
+      const bucket = decodeURIComponent(match[2]);
+      const path = decodeURIComponent(match[3]);
+      const paths = byBucket.get(bucket) ?? new Map<string, Set<string>>();
+      const sources = paths.get(path) ?? new Set<string>();
+      sources.add(source);
+      paths.set(path, sources);
+      byBucket.set(bucket, paths);
+    } catch {
+      // Un enlace histórico mal codificado no impide consultar el resultado.
+    }
+  }
+
+  const batches = [];
+  for (const [bucket, paths] of byBucket) {
+    const names = [...paths.keys()];
+    for (let offset = 0; offset < names.length; offset += 100) {
+      batches.push({ bucket, paths, names: names.slice(offset, offset + 100) });
+    }
+  }
+  await Promise.all(batches.map(async ({ bucket, paths, names }) => {
+    try {
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrls(names, 300);
+      if (error) console.warn("No se pudo firmar un lote de imágenes de la prueba.", error.name);
+      for (const item of data ?? []) {
+        if (!item.path || !item.signedUrl) continue;
+        for (const source of paths.get(item.path) ?? []) resolved.set(source, item.signedUrl);
+      }
+    } catch {
+      console.warn("No se pudo conectar con Storage para firmar las imágenes de la prueba.");
+    }
+  }));
+
+  return (items: QuestionAsset[]) => items.map((asset) => ({
+    ...asset,
+    asset_url: resolved.get(asset.asset_url) ?? "",
+  }));
+}
+
 async function loadQuestionImages(
   supabase: Awaited<ReturnType<typeof requireRole>>["supabase"],
   assets: QuestionAsset[],
 ) {
-  const storageOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const prefix = "/storage/v1/object/authenticated/";
-
-  return Promise.all(assets.map(async (asset) => {
-    const url = URL.canParse(asset.asset_url) ? new URL(asset.asset_url) : null;
-    if (!url || url.protocol !== "https:") return { ...asset, asset_url: "" };
-    const publicPrefix = "/storage/v1/object/public/SIMULACROS/";
-    const relativePath = url.pathname.startsWith(publicPrefix)
-      ? url.pathname.slice("/storage/v1/object/public/".length)
-      : url.pathname.startsWith(prefix) ? url.pathname.slice(prefix.length) : null;
-    if (!relativePath) return asset;
-    if (!storageOrigin || url.origin !== new URL(storageOrigin).origin) {
-      return { ...asset, asset_url: "" };
-    }
-
-    const [bucket, ...segments] = relativePath.split("/");
-    const path = segments.map(decodeURIComponent).join("/");
-    const { data, error } = await supabase.storage.from(decodeURIComponent(bucket)).createSignedUrl(path, 300);
-    if (data?.signedUrl) return { ...asset, asset_url: data.signedUrl };
-
-    if (error) console.warn("question image:", error.message);
-    return { ...asset, asset_url: "" };
-  }));
+  return (await signQuestionImages(supabase, assets))(assets);
 }
 
 
@@ -438,9 +474,12 @@ export async function getAttemptResult(attemptId: string) {
       .eq("id", attemptId)
       .single();
 
-  let { data, error } = await loadAttempt();
+  const { data, error } = await loadAttempt();
   if (error?.code === "PGRST116" || error?.code === "22P02") return null;
-  if (error) throw new Error("No fue posible cargar el resultado.");
+  if (error) {
+    console.warn("No se pudo consultar el resultado de la entrega.", error.code);
+    throw new Error("No fue posible cargar el resultado.");
+  }
   if (!data) return null;
 
   const parseAttempt = (attemptData: typeof data) => attemptData as unknown as {
@@ -472,32 +511,35 @@ export async function getAttemptResult(attemptId: string) {
 
   if (attempt.status === "enviado") {
     if (attempt.student_id === user.id || roles.includes("admin")) {
-      const { error: scoringError } = await supabase.rpc(
-        "submit_assessment_attempt",
-        { p_attempt_id: attemptId },
-      );
-      if (scoringError) {
-        throw new Error("No fue posible calcular el puntaje de esta entrega.");
+      try {
+        const { error: scoringError } = await supabase.rpc(
+          "submit_assessment_attempt",
+          { p_attempt_id: attemptId },
+        );
+        if (scoringError) {
+          console.warn("No se completó el cálculo del puntaje.", scoringError.code);
+        } else {
+          const refreshed = await loadAttempt();
+          if (refreshed.data && !refreshed.error) attempt = parseAttempt(refreshed.data);
+          else if (refreshed.error) console.warn("No se pudo consultar el puntaje actualizado.", refreshed.error.code);
+        }
+      } catch {
+        console.warn("No se pudo conectar con el servicio de calificación.");
       }
-
-      ({ data, error } = await loadAttempt());
-      if (error) throw new Error("No fue posible cargar el resultado actualizado.");
-      if (!data) return null;
-      attempt = parseAttempt(data);
     }
 
     if (attempt.status === "enviado") {
-    return {
-      id: attempt.id,
-      status: "enviado" as const,
-      submittedAt: attempt.submitted_at,
-      title: attempt.assessment.title,
-      score: null,
-      correct: null,
-      incorrect: null,
-      unanswered: null,
-      computedAt: null,
-    };
+      return {
+        id: attempt.id,
+        status: "enviado" as const,
+        submittedAt: attempt.submitted_at,
+        title: attempt.assessment.title,
+        score: null,
+        correct: null,
+        incorrect: null,
+        unanswered: null,
+        computedAt: null,
+      };
     }
   }
 
@@ -537,9 +579,11 @@ export async function getAttemptResult(attemptId: string) {
     if (!answersByQuestion.has(answer.question_id)) answersByQuestion.set(answer.question_id, answer);
   }
   const reviewAvailable = selectionsAvailable;
-  const questions = (await Promise.all(attempt.assessment.assessment_questions
+  const assetsFor = await signQuestionImages(supabase, attempt.assessment.assessment_questions
+    .flatMap(({ question }) => question?.question_assets ?? []));
+  const questions = attempt.assessment.assessment_questions
     .toSorted((left, right) => left.question_order - right.question_order)
-    .map(async ({ question, question_order }) => {
+    .flatMap(({ question, question_order }) => {
       if (!question) return [];
       const answer = answersByQuestion.get(question.id);
       const selectedOptionId = answer?.selected_option_id ?? null;
@@ -551,7 +595,7 @@ export async function getAttemptResult(attemptId: string) {
         questionId: question.id,
         order: question_order,
         statement: question.statement,
-        assets: await loadQuestionImages(supabase, question.question_assets),
+        assets: assetsFor(question.question_assets ?? []),
         options: question.question_options.toSorted((left, right) => left.position - right.position),
         selectedOptionId,
         correctOptionId,
@@ -561,7 +605,7 @@ export async function getAttemptResult(attemptId: string) {
             ? "Sin calificación"
             : isCorrect ? "Correcta" : "Incorrecta",
       }];
-    }))).flat();
+    });
 
   return {
     id: attempt.id,
