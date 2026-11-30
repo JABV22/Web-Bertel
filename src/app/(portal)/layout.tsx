@@ -1,3 +1,4 @@
+import { isTeacherPortal } from "@/services/teacher-supervision";
 import { requireRole } from "@/services/auth";
 import { PanelSidebar } from "@/components/panel/PanelSidebar";
 
@@ -12,7 +13,7 @@ export default async function PortalLayout({
 
   return (
     <div className="portal">
-      <PanelSidebar isAdmin={roles.includes("admin")} />
+      <PanelSidebar isAdmin={roles.includes("admin")} isTeacher={isTeacherPortal(roles)} />
       <div className="principal">
         {children}
       </div>

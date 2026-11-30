@@ -20,7 +20,7 @@ export default async function AssessmentReviewPage({
   const { assessmentId } = await params;
   const { pagina, vista } = await searchParams;
   const requested = Number(pagina ?? 1);
-  const { roles } = await requireRole(["admin", "profesor"]);
+  const { roles } = await requireRole(["admin"]);
   const detail = roles.includes("admin") && isControlledAssessment(assessmentId)
     ? await getControlledAssessmentReview(assessmentId, Number.isSafeInteger(requested) ? requested : 1)
     : null;
