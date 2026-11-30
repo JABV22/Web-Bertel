@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireRole } from "@/services/auth";
+import { getTeacherResults, isTeacherPortal } from "@/services/teacher-supervision";
 import { getAssessmentResults } from "@/services/assessments";
 
 export const metadata = {
@@ -14,12 +16,14 @@ export default async function ResultadosPage({
   const { prueba } = await searchParams;
   const assessmentId = typeof prueba === "string" ? prueba : undefined;
   if (assessmentId && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(assessmentId)) notFound();
-  const results = await getAssessmentResults({ assessmentId });
+  const { roles } = await requireRole(["estudiante", "profesor", "admin"]);
+  const teacher = isTeacherPortal(roles);
+  const results = teacher ? await getTeacherResults(assessmentId) : await getAssessmentResults({ assessmentId });
 
   return (
     <main id="principal" className="contenido">
       <header className="mb-8">
-        <h1 className="text-2xl font-bold text-texto-fuerte">Resultados</h1>
+        <h1 className="text-2xl font-bold text-texto-fuerte">{teacher ? "Resultados de estudiantes" : "Resultados"}</h1>
         <p className="mt-2 text-sm text-gris-texto">
           Puntajes estimados de 0 a 500; no corresponden a resultados oficiales
           del ICFES.
@@ -40,6 +44,7 @@ export default async function ResultadosPage({
                 <h2 className="font-semibold text-texto-fuerte">
                   {result.title}
                 </h2>
+                {"studentName" in result && <p className="mt-1 font-medium">{typeof result.studentName === "string" ? result.studentName : "Estudiante"}</p>}
                 <p className="mt-1 text-sm text-gris-texto">
                   {result.correct} correctas · {result.incorrect} incorrectas ·{" "}
                   {result.unanswered} omitidas

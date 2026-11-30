@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getTeacherAssessments, isTeacherPortal } from "@/services/teacher-supervision";
+import { TeacherAssessments } from "@/components/portal/TeacherAssessments";
 import { EmptyHistory } from "@/components/panel/EmptyHistory";
 import { PanelHeader } from "@/components/panel/PanelHeader";
 import {
@@ -11,7 +13,7 @@ import { requireRole } from "@/services/auth";
 import { getAssessmentResults, getPanelAssessments } from "@/services/assessments";
 
 export const metadata = {
-  title: "Panel del estudiante",
+  title: "Inicio",
   robots: { index: false, follow: false },
 };
 
@@ -21,6 +23,18 @@ export default async function PanelPage() {
     "admin",
     "profesor",
   ]);
+  if (isTeacherPortal(roles)) {
+    const assessments = await getTeacherAssessments();
+    return (
+      <main id="principal" className="contenido">
+        <header className="mb-6">
+          <h1 className="text-2xl font-bold">Panel docente</h1>
+          <p className="mt-2 text-sm text-gris-texto">Consulta las pruebas habilitadas para los estudiantes de tus cursos.</p>
+        </header>
+        <TeacherAssessments assessments={assessments} />
+      </main>
+    );
+  }
   let grade = "Sin curso";
   if (userProfileCurret?.courseEnrollments?.length > 0) {
     grade = userProfileCurret.courseEnrollments.reduce((acc, enrollment) => {

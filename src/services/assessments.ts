@@ -1,3 +1,4 @@
+import { isTeacherPortal } from "@/services/teacher-supervision";
 import { requireRole } from "@/services/auth";
 
 async function getEnabledAssessments(supabase: Awaited<ReturnType<typeof requireRole>>["supabase"]) {
@@ -316,7 +317,8 @@ function loadSavedAnswers(supabase: Awaited<ReturnType<typeof requireRole>>["sup
 }
 
 export async function getAttempt(attemptId: string) {
-  const { supabase, user, roles } = await requireRole(["estudiante", "profesor", "admin"]);
+  const { supabase, user, roles } = await requireRole(["estudiante", "admin"]);
+  if (isTeacherPortal(roles)) return null;
   let query = supabase
     .from("assessment_attempts")
     .select(`
@@ -463,6 +465,10 @@ export async function getAttemptResult(attemptId: string) {
     "profesor",
     "admin",
   ]);
+  if (isTeacherPortal(roles)) {
+    const { data, error } = await supabase.rpc("bertel_teacher_can_review_attempt", { p_attempt_id: attemptId });
+    if (error || data !== true) return null;
+  }
   const loadAttempt = () =>
     supabase
       .from("assessment_attempts")

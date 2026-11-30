@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { href: "/administracion", label: "Administración", adminOnly: true },
 ];
 
-export function PanelSidebar({ isAdmin }: { isAdmin: boolean }) {
+export function PanelSidebar({ isAdmin, isTeacher }: { isAdmin: boolean; isTeacher: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -62,7 +62,7 @@ export function PanelSidebar({ isAdmin }: { isAdmin: boolean }) {
           return (
             <li key={item.href}>
               <Link href={item.href} aria-current={isActive ? "page" : undefined}>
-                {item.label}
+                {isTeacher && item.href === "/simulacro" ? "Pruebas de estudiantes" : item.label}
               </Link>
             </li>
           );
