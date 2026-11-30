@@ -1,21 +1,21 @@
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const Module = require("node:module");
-const path = require("node:path");
-const ts = require("typescript");
-const ExcelJS = require("exceljs");
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import Module from "node:module";
+import path from "node:path";
+import ts from "typescript";
+import ExcelJS from "exceljs";
 
 function loadTypescript(filename, imports = {}) {
   const absolute = path.resolve(filename);
   const source = ts.transpileModule(fs.readFileSync(absolute, "utf8"), {
     compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
   }).outputText;
-  const module = new Module(absolute, require.main);
-  module.filename = absolute;
+  const compiledModule = new Module(absolute);
+  compiledModule.filename = absolute;
   const localRequire = Module.createRequire(absolute);
-  module.require = (name) => imports[name] ?? localRequire(name);
-  module._compile(source, absolute);
-  return module.exports;
+  compiledModule.require = (name) => imports[name] ?? localRequire(name);
+  compiledModule._compile(source, absolute);
+  return compiledModule.exports;
 }
 
 const { buildSchoolWorkbook } = loadTypescript("src/services/school-workbook.ts");
