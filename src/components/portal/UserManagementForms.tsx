@@ -148,6 +148,7 @@ export function UserManagementForms({ userId, roles, canChangeRole, access, revi
         <div className="flex flex-wrap gap-2">
           <button className="btn btn--sm" name="action" value="assessment_enable" disabled={testPending}>Habilitar simulacro</button>
           <button className="btn btn--sm btn--linea" name="action" value="assessment_disable" disabled={testPending}>Deshabilitar simulacro</button>
+          {student && <button className="btn btn--sm btn--linea" name="action" value="assessment_grant_retry" disabled={testPending}>Habilitar un intento adicional</button>}
         </div>
         <Feedback state={testState} />
       </form>

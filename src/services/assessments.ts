@@ -7,6 +7,16 @@ async function getEnabledAssessments(supabase: Awaited<ReturnType<typeof require
   return new Set<string>((data ?? []).map((row: { id: string }) => row.id));
 }
 
+type AttemptState = { assessment_id: string; attempt_id: string | null; attempt_status: string | null; retry_granted: boolean };
+
+async function getAttemptStates(supabase: Awaited<ReturnType<typeof requireRole>>["supabase"], ids: string[]) {
+  if (!ids.length) return new Map<string, AttemptState>();
+  const { data, error } = await supabase.rpc("bertel_my_attempt_states", { p_assessments: ids });
+  if (error?.code === "PGRST202") return new Map<string, AttemptState>();
+  if (error) throw new Error("No fue posible consultar los intentos de las pruebas.");
+  return new Map<string, AttemptState>(((data ?? []) as AttemptState[]).map((row) => [row.assessment_id, row]));
+}
+
 async function getTeacherPreviewPermissions(supabase: Awaited<ReturnType<typeof requireRole>>["supabase"]) {
   const { data, error } = await supabase.rpc("bertel_teacher_preview_permissions");
   if (error && error.code !== "PGRST202") throw new Error("No fue posible verificar el permiso de revisión.");
@@ -37,22 +47,30 @@ export async function getAvailableAssessments() {
 
   const admin = roles.includes("admin");
   const student = roles.includes("estudiante");
+  const attempts = student ? await getAttemptStates(supabase, (data ?? []).map(({ id }) => id)) : new Map<string, AttemptState>();
   return (data ?? [])
     .filter((assessment) => admin || reviewPermissions?.has(assessment.id) ||
       (student && (enabled === null || enabled.has(assessment.id))))
-    .map((assessment) => ({
-    id: assessment.id,
-    title: assessment.title,
-    description: assessment.description,
-    durationMinutes: assessment.duration_minutes,
-    status: assessment.status,
-    canReview: roles.includes("admin") || (roles.includes("profesor") && reviewPermissions?.has(assessment.id) === true),
-    canStart: (roles.includes("admin") || roles.includes("estudiante")) &&
-      (enabled === null || enabled.has(assessment.id)),
-    questionCount: new Set(
-      (assessment.assessment_questions ?? []).map((item) => item.question_id),
-    ).size,
-  }));
+    .map((assessment) => {
+      const attempt = attempts.get(assessment.id);
+      const canStart = (admin || student) && (enabled === null || enabled.has(assessment.id));
+      return {
+        id: assessment.id,
+        title: assessment.title,
+        description: assessment.description,
+        durationMinutes: assessment.duration_minutes,
+        status: assessment.status,
+        canReview: roles.includes("admin") || (roles.includes("profesor") && reviewPermissions?.has(assessment.id) === true),
+        canStart: canStart && (admin || !attempt?.attempt_id || attempt.retry_granted),
+        activeAttemptId: canStart && attempt?.attempt_status === "en_progreso" ? attempt.attempt_id : null,
+        finishedAttemptId: attempt?.attempt_status === "enviado" || attempt?.attempt_status === "clasificado"
+          ? attempt.attempt_id : null,
+        retryGranted: attempt?.retry_granted ?? false,
+        questionCount: new Set(
+          (assessment.assessment_questions ?? []).map((item) => item.question_id),
+        ).size,
+      };
+    });
 }
 
 export async function getPanelAssessments() {
@@ -83,6 +101,7 @@ export async function getPanelAssessments() {
   }
 
   const assessmentIds = (assessments ?? []).map((assessment) => assessment.id);
+  const states = roles.includes("estudiante") ? await getAttemptStates(supabase, assessmentIds) : new Map<string, AttemptState>();
 
   const { data: attempts, error: attemptsError } =
     assessmentIds.length > 0
@@ -127,6 +146,7 @@ export async function getPanelAssessments() {
       attemptId: attempt?.id ?? null,
       accessEnabled: enabled === null || enabled.has(assessment.id),
       attemptStatus: attempt?.status ?? null,
+      retryGranted: states.get(assessment.id)?.retry_granted ?? false,
       studentStatus:
         attempt?.status === "en_progreso"
           ? "in-progress"
