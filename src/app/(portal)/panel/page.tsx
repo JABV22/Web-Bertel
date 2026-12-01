@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminDashboard } from "@/components/portal/AdminDashboard";
 import { getTeacherAssessments, isTeacherPortal } from "@/services/teacher-supervision";
 import { TeacherAssessments } from "@/components/portal/TeacherAssessments";
 import { EmptyHistory } from "@/components/panel/EmptyHistory";
@@ -23,6 +24,7 @@ export default async function PanelPage() {
     "admin",
     "profesor",
   ]);
+  if (roles.includes("admin")) return <AdminDashboard />;
   if (isTeacherPortal(roles)) {
     const assessments = await getTeacherAssessments();
     return (

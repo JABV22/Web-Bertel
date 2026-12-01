@@ -49,3 +49,21 @@ export async function changeAssessmentAccess(assessment: string, user: string, _
   return { ok: true, message: operation === "retry" ? "El estudiante tiene un intento adicional disponible."
     : operation === "enable" ? "Acceso habilitado." : "Acceso inhabilitado." };
 }
+
+export async function deleteAssessmentAttempt(assessment: string, user: string, _previous: Feedback, form: FormData): Promise<Feedback> {
+  const { supabase } = await requireRole(["admin"]);
+  const attempt = form.get("attempt");
+  if (!uuid.test(assessment) || !uuid.test(user) || typeof attempt !== "string" || !uuid.test(attempt)) {
+    return { ok: false, message: "Selecciona un intento válido." };
+  }
+  const { error } = await supabase.rpc("bertel_admin_delete_attempt", {
+    p_assessment: assessment, p_student: user, p_attempt: attempt,
+  });
+  if (error) return { ok: false, message: error.message === "ATTEMPT_NOT_FOUND"
+    ? "El intento ya no está disponible." : "No se pudo eliminar el intento." };
+  revalidatePath("/administracion/accesos/" + assessment);
+  revalidatePath("/resultados");
+  revalidatePath("/simulacro");
+  revalidatePath("/panel");
+  return { ok: true, message: "Intento eliminado." };
+}

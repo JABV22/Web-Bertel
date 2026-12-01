@@ -62,7 +62,7 @@ export function AssessmentList({ assessments }: { assessments: Assessment[] }) {
                 <h2 className="font-semibold text-texto-fuerte">{assessment.title}</h2>
                 {assessment.description && <p className="mt-1 text-sm text-gris-texto">{assessment.description}</p>}
                 <p className="mt-2 text-xs text-gris-texto">
-                  {assessment.questionCount} preguntas · {assessment.durationMinutes} minutos · {assessment.status}
+                  {assessment.questionCount} preguntas · {assessment.durationMinutes} minutos · {{ draft: "Borrador", published: "Publicada", closed: "Cerrada" }[assessment.status] ?? assessment.status}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -79,7 +79,7 @@ export function AssessmentList({ assessments }: { assessments: Assessment[] }) {
                 )}
                 {assessment.activeAttemptId ? (
                   <Link className="btn btn--sm" href={`/simulacro/${assessment.activeAttemptId}`}>Continuar</Link>
-                ) : assessment.status === "published" && assessment.canStart && assessment.questionCount > 0 ? (
+                ) : assessment.canStart && assessment.questionCount > 0 ? (
                   <button
                     className="btn btn--sm"
                     type="button"

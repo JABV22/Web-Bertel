@@ -47,7 +47,7 @@ export async function buildSchoolWorkbook(students: Student[], year: number, fil
     addCount(institutionGroups, [...location, student.school ?? missing, student.campus || missing]);
     addCount(locationGroups, location, student.school ? JSON.stringify([...location, student.school]) : undefined);
     return [
-      student.id, student.document_type ?? "", student.id_document_number ?? "", student.first_name ?? "",
+      student.id_document_number ?? missing, student.document_type ?? "", student.id_document_number ?? "", student.first_name ?? "",
       student.last_name ?? "", student.email ?? "", student.phone ?? "", student.school_year ?? missing,
       student.grade ?? missing, student.school ?? missing, student.campus || missing,
       student.municipality ?? missing, student.department ?? missing,

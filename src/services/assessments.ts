@@ -54,7 +54,7 @@ export async function getAvailableAssessments() {
       (student && (enabled === null || enabled.has(assessment.id))))
     .map((assessment) => {
       const attempt = attempts.get(assessment.id);
-      const canStart = (admin || student) && (enabled === null || enabled.has(assessment.id));
+      const canStart = admin || (student && (enabled === null || enabled.has(assessment.id)));
       return {
         id: assessment.id,
         title: assessment.title,

@@ -10,11 +10,12 @@ const NAV_ITEMS = [
   { href: "/panel", label: "Inicio" },
   { href: "/simulacro", label: "Mis pruebas" },
   { href: "/resultados", label: "Resultados" },
+  { href: "/mis-datos", label: "Mis datos", studentOnly: true },
   { href: "/administracion", label: "Administración", adminOnly: true },
   { href: "/administracion/estudiantes", label: "Estudiantes", adminOnly: true },
 ];
 
-export function PanelSidebar({ isAdmin, isTeacher }: { isAdmin: boolean; isTeacher: boolean }) {
+export function PanelSidebar({ isAdmin, isTeacher, isStudent }: { isAdmin: boolean; isTeacher: boolean; isStudent: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -57,7 +58,7 @@ export function PanelSidebar({ isAdmin, isTeacher }: { isAdmin: boolean; isTeach
       </Link>
 
       <ul className="menu-lateral">
-        {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
+        {NAV_ITEMS.filter((item) => (!item.adminOnly || isAdmin) && (!item.studentOnly || isStudent)).map((item) => {
           const isActive = pathname === item.href || (pathname.startsWith(item.href + "/") &&
             !(item.href === "/administracion" && pathname.startsWith("/administracion/estudiantes")));
 
