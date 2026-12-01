@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/simulacro", label: "Mis pruebas" },
   { href: "/resultados", label: "Resultados" },
   { href: "/administracion", label: "Administración", adminOnly: true },
+  { href: "/administracion/estudiantes", label: "Estudiantes", adminOnly: true },
 ];
 
 export function PanelSidebar({ isAdmin, isTeacher }: { isAdmin: boolean; isTeacher: boolean }) {
@@ -57,7 +58,8 @@ export function PanelSidebar({ isAdmin, isTeacher }: { isAdmin: boolean; isTeach
 
       <ul className="menu-lateral">
         {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+          const isActive = pathname === item.href || (pathname.startsWith(item.href + "/") &&
+            !(item.href === "/administracion" && pathname.startsWith("/administracion/estudiantes")));
 
           return (
             <li key={item.href}>

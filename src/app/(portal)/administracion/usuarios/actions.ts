@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { inviteRegisteredUser } from "@/services/user-invitation";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/services/auth";
 
@@ -46,40 +46,12 @@ export async function registerUser(_previous: Feedback, data: FormData): Promise
     return failed("INVALID_USER_DATA");
   }
 
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ??
-    (productionHost ? `https://${productionHost}` : "http://localhost:3000");
-  if (!key || !projectUrl || !URL.canParse(projectUrl) || !URL.canParse(siteUrl)) {
-    return { ok: false, message: "Falta configurar el servicio de invitaciones en el servidor." };
-  }
-
   const { data: ticket, error } = await supabase.rpc("bertel_admin_prepare_user", {
     p_email: email, p_document: document, p_role: role,
   });
   if (error || typeof ticket !== "string") return failed(error?.message ?? "", error?.code);
 
-  const inviteClient = createSupabaseClient(projectUrl, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  let delivered = false;
-  try {
-    const invite = await inviteClient.auth.admin.inviteUserByEmail(email, {
-      data: { bertel_registration_ticket: ticket },
-      redirectTo: new URL("/auth/confirmar", siteUrl).href,
-    });
-    delivered = !invite.error;
-  } catch {
-    // Reconcile with the database even if the Auth request timed out.
-  }
-
-  const { data: registeredId, error: checkError } = await supabase.rpc("bertel_admin_registration_result", {
-    p_ticket: ticket,
-    p_email: email,
-  });
-
+  const { id: registeredId, error: checkError, delivered } = await inviteRegisteredUser(ticket, email);
   if (checkError) return { ok: false, message: "No se pudo confirmar el registro. Busca el correo antes de volver a enviarlo." };
   if (!registeredId) {
     return { ok: false, message: "Supabase no complet\u00f3 el registro. Revisa la configuraci\u00f3n de invitaciones y correo." };
