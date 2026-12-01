@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminAssessmentResults } from "@/components/portal/AdminAssessmentResults";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/services/auth";
 import { getTeacherResults, isTeacherPortal } from "@/services/teacher-supervision";
@@ -11,12 +12,16 @@ export const metadata = {
 export default async function ResultadosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ prueba?: string | string[] }>;
+  searchParams: Promise<{ prueba?: string | string[]; pagina?: string }>;
 }) {
-  const { prueba } = await searchParams;
+  const { prueba, pagina } = await searchParams;
   const assessmentId = typeof prueba === "string" ? prueba : undefined;
   if (assessmentId && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(assessmentId)) notFound();
   const { roles } = await requireRole(["estudiante", "profesor", "admin"]);
+  if (roles.includes("admin")) {
+    const parsed = Number(pagina ?? 1);
+    return <AdminAssessmentResults selected={assessmentId} page={Number.isSafeInteger(parsed) && parsed > 0 && parsed < 100_000 ? parsed : 1} />;
+  }
   const teacher = isTeacherPortal(roles);
   const results = teacher ? await getTeacherResults(assessmentId) : await getAssessmentResults({ assessmentId });
 

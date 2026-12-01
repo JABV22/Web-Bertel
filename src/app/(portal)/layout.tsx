@@ -13,7 +13,7 @@ export default async function PortalLayout({
 
   return (
     <div className="portal">
-      <PanelSidebar isAdmin={roles.includes("admin")} isTeacher={isTeacherPortal(roles)} />
+      <PanelSidebar isAdmin={roles.includes("admin")} isTeacher={isTeacherPortal(roles)} isStudent={roles.includes("estudiante") && !roles.includes("admin") && !isTeacherPortal(roles)} />
       <div className="principal">
         {children}
       </div>

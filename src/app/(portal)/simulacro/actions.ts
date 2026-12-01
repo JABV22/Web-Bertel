@@ -12,7 +12,7 @@ export async function startAssessmentAction(assessmentId: string) {
 
   const { supabase, roles } = await requireRole(["estudiante"]);
   if (isTeacherPortal(roles)) return { ok: false as const, message: "El perfil docente solo puede revisar entregas." };
-  const { data, error } = await supabase.rpc("start_assessment", {
+  const { data, error } = await supabase.rpc(roles.includes("admin") ? "bertel_admin_start_assessment" : "start_assessment", {
     p_assessment_id: assessmentId,
   });
 

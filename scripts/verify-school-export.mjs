@@ -61,6 +61,7 @@ async function verify() {
   await workbook.xlsx.load(await response.arrayBuffer());
   const detail = workbook.getWorksheet("Estudiantes");
   assert.equal(detail.rowCount, 1104);
+  assert.equal(detail.getCell("A2").value, "000000000001234567");
   assert.equal(detail.getCell("C2").value, "000000000001234567");
   assert.equal(detail.getCell("D2").value, "=2+2");
   assert.equal(detail.getCell("D2").type, ExcelJS.ValueType.String);

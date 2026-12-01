@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DeleteAttemptForm } from "@/components/portal/DeleteAttemptForm";
 import { AssessmentAccessForm } from "@/components/portal/AssessmentAccessForm";
 import type { PublicationRecipient } from "@/components/portal/AssessmentAdminForms";
 import { requireRole } from "@/services/auth";
@@ -50,6 +51,10 @@ export default async function AssessmentAccessPage({ params, searchParams }: {
       .eq("assessment_id", assessmentId).eq("student_id", selected.id).eq("status", "en_progreso")
       .or("expires_at.is.null,expires_at.gt." + new Date().toISOString()).limit(1) : null,
   ]) : [null, null, null];
+  const attempts = selected && kind === "estudiante"
+    ? await supabase.from("assessment_attempts").select("id,status,started_at")
+      .eq("assessment_id",assessmentId).eq("student_id",selected.id).order("started_at",{ascending:false})
+    : null;
   const enabled = kind === "profesor"
     ? ((access?.data ?? []) as { id: string }[]).some((item) => item.id === assessmentId)
     : (access?.data as { assessments: { id: string; enabled: boolean }[] } | null)?.assessments
@@ -95,6 +100,8 @@ export default async function AssessmentAccessPage({ params, searchParams }: {
                   completed?.data?.length ? "Ya tiene una entrega registrada." : "Aún no registra una entrega."}</p>}
                 <AssessmentAccessForm key={kind + selected.id} assessmentId={assessmentId} userId={selected.id} kind={kind}
                   enabled={enabled} completed={Boolean(completed?.data?.length)} inProgress={Boolean(active?.data?.length)} />
+                {kind === "estudiante" && (attempts?.error ? <p role="alert">No se pudo consultar el historial de intentos.</p> :
+                  <DeleteAttemptForm key={selected.id} assessmentId={assessmentId} studentId={selected.id} attempts={attempts?.data ?? []} />)}
               </>}
             </>}
           </section>
