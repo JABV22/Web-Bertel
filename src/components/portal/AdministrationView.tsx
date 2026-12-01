@@ -81,6 +81,7 @@ export function AdministrationView({
                   <Link prefetch={false} className="btn btn--sm btn--linea mb-2" href={`/simulacro/revision/${assessment.id}`}>
                     Revisar simulacro
                   </Link>
+                  {assessment.status === "published" && <Link prefetch={false} className="btn btn--sm btn--linea" href={`/administracion/accesos/${assessment.id}`}>Gestionar accesos</Link>}
                   {assessment.status === "draft" && <Link className="btn btn--sm btn--linea" href={`/administracion/publicar/${assessment.id}`}>Configurar publicación</Link>}
                 </td>
               </tr>
