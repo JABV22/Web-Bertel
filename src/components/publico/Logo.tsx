@@ -16,8 +16,9 @@ export function Logo({ claro = false, className }: { claro?: boolean; className?
         alt=""
         width={441}
         height={369}
+        sizes="(min-width: 640px) 48px, 43px"
         priority
-        className="h-9 w-auto transition-transform duration-300 group-hover:scale-105"
+        className="marca-publica__monograma motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
       />
       <span className="flex flex-col leading-none">
         <span className={cn("font-display text-[0.95rem] font-bold tracking-[0.08em]", claro ? "text-white" : "text-marino")}>
