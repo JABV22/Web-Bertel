@@ -1,3 +1,4 @@
+import { isInternalCourse } from "@/lib/course-catalog";
 import Link from "next/link";
 import { AdminDashboard } from "@/components/portal/AdminDashboard";
 import { getTeacherAssessments, isTeacherPortal } from "@/services/teacher-supervision";
@@ -37,12 +38,10 @@ export default async function PanelPage() {
       </main>
     );
   }
-  let grade = "Sin curso";
-  if (userProfileCurret?.courseEnrollments?.length > 0) {
-    grade = userProfileCurret.courseEnrollments.reduce((acc, enrollment) => {
-      return acc + " " + enrollment.courses.name;
-    }, "");
-  }
+  const courseNames = userProfileCurret.courseEnrollments
+    .map((enrollment) => enrollment.courses.name)
+    .filter((name) => !isInternalCourse(name));
+  const grade = courseNames.join(", ") || "Sin curso";
 
   const panelStudentData = {
     greeting: `Hola, ${userProfileCurret?.first_name ?? "estudiante"}`,

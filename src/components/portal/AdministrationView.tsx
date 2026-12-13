@@ -1,3 +1,4 @@
+import { RemoveDemoAssessmentForm } from "./RemoveDemoAssessmentForm";
 import { DraftForm } from "./AssessmentAdminForms";
 import Link from "next/link";
 
@@ -82,6 +83,9 @@ export function AdministrationView({
                     Revisar simulacro
                   </Link>
                   {assessment.status === "published" && <Link prefetch={false} className="btn btn--sm btn--linea" href={`/administracion/accesos/${assessment.id}`}>Gestionar accesos</Link>}
+                  {assessment.title.trim().toLowerCase() === "prueba tecnica - revision de la plataforma"
+                    && assessment.description?.toLowerCase().includes("intento simulado")
+                    && <RemoveDemoAssessmentForm assessmentId={assessment.id} />}
                   {assessment.status === "draft" && <Link className="btn btn--sm btn--linea" href={`/administracion/publicar/${assessment.id}`}>Configurar publicación</Link>}
                 </td>
               </tr>
