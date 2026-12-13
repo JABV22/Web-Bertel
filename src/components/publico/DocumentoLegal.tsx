@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { CabeceraPagina } from "@/components/publico/CabeceraPagina";
 import { Contenedor } from "@/components/ui/Contenedor";
@@ -7,6 +8,7 @@ export interface SeccionLegal {
   titulo: string;
   parrafos?: string[];
   lista?: string[];
+  enlaces?: { etiqueta: string; href: string }[];
 }
 
 /** Identificación del responsable sin fijar una razón social no confirmada. */
@@ -52,6 +54,13 @@ export function DocumentoLegal({
                     {p}
                   </p>
                 ))}
+                {s.enlaces && (
+                  <ul className="mt-3 space-y-2">
+                    {s.enlaces.map(({ etiqueta, href }) => (
+                      <li key={href}><Link className="underline" href={href}>{etiqueta}</Link></li>
+                    ))}
+                  </ul>
+                )}
                 {s.lista && (
                   <ul className="mt-3 list-disc space-y-1.5 pl-6 leading-relaxed text-texto marker:text-dorado-600">
                     {s.lista.map((l) => (

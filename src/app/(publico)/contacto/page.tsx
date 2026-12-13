@@ -1,3 +1,4 @@
+import { MapaContacto } from "@/components/publico/MapaContacto";
 import { Building2, Clock, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { CabeceraPagina } from "@/components/publico/CabeceraPagina";
@@ -193,16 +194,7 @@ export default async function PaginaContacto({ searchParams }: PageProps<"/conta
                 Abrir en Google Maps
               </BotonEnlace>
             </div>
-            <div className="relative min-h-80 bg-marino-50 lg:min-h-[26rem]">
-              <iframe
-                src={contacto.mapa.insertar}
-                title="Mapa de la sede de Preicfes Bertel en Sincelejo"
-                className="absolute inset-0 size-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
+            <MapaContacto />
           </div>
         </Contenedor>
       </section>

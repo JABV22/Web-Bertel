@@ -13,21 +13,21 @@ export default function Privacidad() {
     <DocumentoLegal
       migas="Política de privacidad"
       titulo="Política de privacidad"
-      vigencia="borrador de octubre de 2026"
+      vigencia="borrador de diciembre de 2026"
       secciones={[
         { titulo: "Quiénes somos", parrafos: [textoResponsable()] },
         {
           titulo: "Información que recibimos",
           lista: [
             "La que nos entregas voluntariamente en el formulario de contacto o por WhatsApp.",
-            "La necesaria para operar tu cuenta en la plataforma académica, si eres estudiante, docente o administrador.",
+            "Datos de cuenta, identificación, matrícula y actividad académica, según tu rol.",
             "Datos técnicos mínimos que el servidor registra para seguridad (por ejemplo, la fecha de una solicitud).",
           ],
         },
         {
           titulo: "Cookies",
           parrafos: [
-            "El sitio utiliza únicamente cookies técnicas necesarias para mantener la sesión de quienes ingresan a la plataforma. No usamos cookies publicitarias ni herramientas de analítica de terceros.",
+            "El portal usa cookies de sesión. La página de Contacto permite activar voluntariamente un mapa de Google Maps.",
           ],
         },
         {
@@ -44,6 +44,10 @@ export default function Privacidad() {
         },
         {
           titulo: "Tus derechos",
+          enlaces: [
+            { etiqueta: "Política de tratamiento de datos personales", href: "/tratamiento-de-datos" },
+            { etiqueta: "Política de cookies", href: "/cookies" },
+          ],
           parrafos: [
             `Puedes conocer, actualizar, rectificar o suprimir tus datos escribiendo a ${contacto.correo}. Consulta el detalle en la política de tratamiento de datos personales.`,
           ],
