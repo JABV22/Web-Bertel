@@ -13,7 +13,7 @@ export default function TratamientoDatos() {
     <DocumentoLegal
       migas="Tratamiento de datos personales"
       titulo="Política de tratamiento de datos personales"
-      vigencia="borrador de octubre de 2026"
+      vigencia="borrador de diciembre de 2026"
       secciones={[
         {
           titulo: "Responsable del tratamiento",
@@ -29,7 +29,7 @@ export default function TratamientoDatos() {
           titulo: "Datos que recolectamos",
           lista: [
             "Formulario de contacto: nombre, número de WhatsApp, correo electrónico (opcional), tipo de interesado, programa de interés y mensaje.",
-            "Plataforma académica: nombre, apellidos, correo, código interno de estudiante, grupo, programa, respuestas a evaluaciones y resultados.",
+            "Plataforma académica: nombre, apellidos, correo, tipo y número de documento de identidad cuando se solicita en el perfil, grupo, programa, respuestas a evaluaciones y resultados.",
             "No solicitamos datos sensibles que no sean necesarios para la prestación del servicio.",
           ],
         },
@@ -45,7 +45,7 @@ export default function TratamientoDatos() {
         {
           titulo: "Datos de niñas, niños y adolescentes",
           parrafos: [
-            "Tratamos datos de menores de edad únicamente para fines educativos, respetando su interés superior y sus derechos fundamentales, y con la autorización de su representante legal. No publicamos nombres, fotografías, puntajes individuales ni otra información identificable de estudiantes sin autorización expresa.",
+            "Tratamos datos de menores de edad únicamente para fines educativos, respetando su interés superior y sus derechos fundamentales, y con la autorización de su representante legal cuando corresponda y después de escuchar al menor de acuerdo con su madurez y capacidad de comprensión. No publicamos nombres, fotografías, puntajes individuales ni otra información identificable de estudiantes sin autorización expresa.",
           ],
         },
         {

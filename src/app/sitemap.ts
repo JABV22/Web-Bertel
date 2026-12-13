@@ -14,6 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { ruta: "/privacidad", prioridad: 0.2 },
     { ruta: "/tratamiento-de-datos", prioridad: 0.2 },
     { ruta: "/terminos", prioridad: 0.2 },
+    { ruta: "/cookies", prioridad: 0.2 },
+    { ruta: "/aviso-legal", prioridad: 0.2 },
   ];
   return [
     ...fijas.map((f) => ({ url: `${urlSitio}${f.ruta}`, changeFrequency: "monthly" as const, priority: f.prioridad })),

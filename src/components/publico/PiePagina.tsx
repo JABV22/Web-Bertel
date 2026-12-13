@@ -11,7 +11,9 @@ import { Logo } from "./Logo";
 const enlacesLegales = [
   { etiqueta: "Política de privacidad", href: "/privacidad" },
   { etiqueta: "Tratamiento de datos personales", href: "/tratamiento-de-datos" },
-  { etiqueta: "Términos de uso", href: "/terminos" },
+  { etiqueta: "Términos y condiciones de uso", href: "/terminos" },
+  { etiqueta: "Política de cookies", href: "/cookies" },
+  { etiqueta: "Aviso legal", href: "/aviso-legal" },
 ];
 
 function TituloColumna({ children }: { children: React.ReactNode }) {

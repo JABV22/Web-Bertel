@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import { DocumentoLegal, textoResponsable } from "@/components/publico/DocumentoLegal";
 
 export const metadata: Metadata = {
-  title: "Términos de uso",
-  description: "Términos de uso del sitio web y de la plataforma académica de Preicfes Bertel.",
+  title: "Términos y condiciones de uso",
+  description: "Términos y condiciones de uso del sitio web y de la plataforma académica de Preicfes Bertel.",
   alternates: { canonical: "/terminos" },
 };
 
 export default function Terminos() {
   return (
     <DocumentoLegal
-      migas="Términos de uso"
-      titulo="Términos de uso"
-      vigencia="borrador de octubre de 2026"
+      migas="Términos y condiciones de uso"
+      titulo="Términos y condiciones de uso"
+      vigencia="borrador de diciembre de 2026"
       secciones={[
         { titulo: "Titular del sitio", parrafos: [textoResponsable()] },
         {
@@ -39,7 +39,7 @@ export default function Terminos() {
         },
         {
           titulo: "Ley aplicable",
-          parrafos: ["Estos términos se rigen por las leyes de la República de Colombia."],
+          parrafos: ["Estos términos se rigen por las leyes de la República de Colombia. Se respetan los derechos irrenunciables de los consumidores."],
         },
       ]}
     />
