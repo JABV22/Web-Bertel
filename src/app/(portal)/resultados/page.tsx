@@ -12,15 +12,15 @@ export const metadata = {
 export default async function ResultadosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ prueba?: string | string[]; pagina?: string }>;
+  searchParams: Promise<{ prueba?: string | string[]; pagina?: string; estudiante?: string }>;
 }) {
-  const { prueba, pagina } = await searchParams;
+  const { prueba, pagina, estudiante } = await searchParams;
   const assessmentId = typeof prueba === "string" ? prueba : undefined;
   if (assessmentId && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(assessmentId)) notFound();
   const { roles } = await requireRole(["estudiante", "profesor", "admin"]);
   if (roles.includes("admin")) {
     const parsed = Number(pagina ?? 1);
-    return <AdminAssessmentResults selected={assessmentId} page={Number.isSafeInteger(parsed) && parsed > 0 && parsed < 100_000 ? parsed : 1} />;
+    return <AdminAssessmentResults selected={assessmentId} studentId={typeof estudiante === "string" ? estudiante : undefined} page={Number.isSafeInteger(parsed) && parsed > 0 && parsed < 100_000 ? parsed : 1} />;
   }
   const teacher = isTeacherPortal(roles);
   const results = teacher ? await getTeacherResults(assessmentId) : await getAssessmentResults({ assessmentId });
