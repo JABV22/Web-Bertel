@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: [
         "/panel", "/simulacro", "/resultados", "/administracion", "/ingreso", "/activar-cuenta",
-        "/mis-datos", "/sin-acceso", "/prueba-supabase", "/auth/", "/whatsapp/", "/api/",
+        "/mis-datos", "/cursos", "/sin-acceso", "/prueba-supabase", "/auth/", "/whatsapp/", "/api/",
       ],
     }],
     sitemap: `${urlSitio}/sitemap.xml`,

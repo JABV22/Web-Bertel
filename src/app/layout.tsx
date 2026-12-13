@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description:
     "Preparación para las pruebas Saber: estudia, practica y comprende tus resultados.",
   // PRD §53: solo las páginas públicas se indexan. Campus, admin y login no.
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({

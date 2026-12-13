@@ -68,7 +68,7 @@ export const redes: { facebook: string | null; instagram: string | null } = {
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || null,
 };
 
-export const urlSitio = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.preicfesbertel.com").replace(/\/$/, "");
+export const urlSitio = (process.env.NEXT_PUBLIC_SITE_URL || "https://web-bertel.vercel.app").replace(/\/$/, "");
 
 /**
  * Banderas de publicación. Las cifras con discrepancias documentales
