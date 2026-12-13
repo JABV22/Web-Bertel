@@ -28,7 +28,7 @@ body {
   overflow-x: clip;               /* evita desbordamiento horizontal */
 }
 
-h1, h2, h3, h4 {
+:is(h1, h2, h3, h4):where(:not(.sitio-publico *)) {
   margin: 0;
   color: var(--texto-fuerte);
   font-weight: var(--peso-semi);
@@ -37,21 +37,21 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-h1 { font-size: var(--t-h1); }
-h2 { font-size: var(--t-h2); }
-h3 { font-size: var(--t-h3); letter-spacing: -.015em; }
+h1:where(:not(.sitio-publico *)) { font-size: var(--t-h1); }
+h2:where(:not(.sitio-publico *)) { font-size: var(--t-h2); }
+h3:where(:not(.sitio-publico *)) { font-size: var(--t-h3); letter-spacing: -.015em; }
 
-p { margin: 0; max-width: var(--medida); text-wrap: pretty; }
+p:where(:not(.sitio-publico *)) { margin: 0; max-width: var(--medida); text-wrap: pretty; }
 
 img, svg, canvas { max-width: 100%; display: block; }
 img { height: auto; }
 
-a { color: var(--bertel-azul); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:where(:not(.sitio-publico *)) { color: var(--bertel-azul); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-ul, ol { margin: 0; padding: 0; }
+:is(ul, ol):where(:not(.sitio-publico *)) { margin: 0; padding: 0; }
 
 /* Foco visible y coherente en todo el sistema */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):where(:not(.sitio-publico *)):focus-visible {
   outline: 2px solid var(--bertel-oro);
   outline-offset: 3px;
   border-radius: var(--r-xs);
