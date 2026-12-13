@@ -43,10 +43,8 @@ export function Cabecera() {
       }
     };
     document.addEventListener("keydown", alTeclear);
-    document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", alTeclear);
-      document.body.style.overflow = "";
     };
   }, [abierto]);
 
@@ -115,7 +113,7 @@ export function Cabecera() {
       <div
         id="menu-movil"
         hidden={!abierto}
-        className="fixed inset-x-0 top-[var(--cabecera-alto)] bottom-0 overflow-y-auto border-t border-borde bg-white lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-var(--cabecera-alto))] overflow-y-auto border-t border-borde bg-white shadow-suave lg:hidden"
       >
         <nav aria-label="Principal móvil" className="px-4 pt-4 pb-8 sm:px-6">
           <ul className="flex flex-col">
@@ -125,6 +123,7 @@ export function Cabecera() {
                 <li key={item.href} className="border-b border-borde/70">
                   <Link
                     href={item.href}
+                    onClick={() => setAbierto(false)}
                     aria-current={activo ? "page" : undefined}
                     className={cn(
                       "flex min-h-14 items-center justify-between font-display text-lg font-semibold",
