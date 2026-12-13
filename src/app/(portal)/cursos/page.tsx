@@ -23,11 +23,13 @@ export default async function CoursesPage() {
     {!courses.length && !result?.error && !assigned?.error && <p>Aún no tienes cursos disponibles.</p>}
     <ul className="grid gap-4 sm:grid-cols-2">
       {courses.map((course) => {
-        const hasContent = course.course_assessments.some(({ assessments }) =>
-          Array.isArray(assessments)
+        const hasContent = course.course_assessments.some((link) => {
+          const assessments: { status: string } | { status: string }[] | null = link.assessments as
+            { status: string } | { status: string }[] | null;
+          return Array.isArray(assessments)
             ? assessments.some((assessment) => assessment.status === "published")
-            : assessments?.status === "published",
-        );
+            : assessments?.status === "published";
+        });
         return <li key={course.id} className="rounded-xl border border-borde bg-superficie p-5">
           <h2 className="text-lg font-semibold">{course.name}</h2>
           <p className="mt-2 text-sm text-gris-texto">{hasContent ? "Este curso tiene pruebas publicadas." : emptyCourseMessage}</p>
