@@ -6,6 +6,7 @@ export function DatosOrganizacion() {
   const datos = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
+    "@id": `${urlSitio}/#organizacion`,
     name: marca.nombre,
     url: urlSitio,
     logo: `${urlSitio}/marca/logo-bertel-completo.png`,
@@ -31,7 +32,16 @@ export function DatosOrganizacion() {
       })),
     },
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />;
+  const sitio = {
+    "@type": "WebSite",
+    "@id": `${urlSitio}/#sitio`,
+    name: marca.nombre,
+    alternateName: "Preicfés Bertel",
+    url: urlSitio,
+    inLanguage: "es-CO",
+    publisher: { "@id": datos["@id"] },
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [sitio, datos] }).replace(/</g, "\\u003c") }} />;
 }
 
 /** JSON-LD de preguntas frecuentes para una página de servicio. */

@@ -14,6 +14,8 @@ import { Contenedor } from "@/components/ui/Contenedor";
 import { EncabezadoSeccion } from "@/components/ui/EncabezadoSeccion";
 
 export const metadata: Metadata = {
+  title: { absolute: "Preicfes Bertel | Pre-ICFES en Sincelejo" },
+  description: "Prepara las pruebas Saber 11 con Preicfes Bertel en Sincelejo, Sucre. Conoce nuestros cursos Pre-ICFES, preuniversitarios y programas de capacitación docente.",
   alternates: { canonical: "/" },
 };
 
