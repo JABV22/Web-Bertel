@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { isInternalCourse } from "@/lib/course-catalog";
 import { registerUser, updateUserAccess } from "@/app/(portal)/administracion/usuarios/actions";
 
 const initial = { ok: false, message: "" };
@@ -80,7 +81,7 @@ export function UserManagementForms({ userId, roles, canChangeRole, access, revi
             <label htmlFor="assigned-course">Curso</label>
             <select className="entrada" id="assigned-course" name="resource" defaultValue="" required>
               <option value="">Selecciona un curso</option>
-              {access.courses.map((course) => (
+              {access.courses.filter((course) => !isInternalCourse(course.name)).map((course) => (
                 <option key={course.id} value={course.id}>
                   {course.name} · {student ? (course.status ? `${course.status}, ${course.enabled ? "habilitado" : "deshabilitado"}` : "sin matrícula") : ""}
                   {teacher && (course.teaches ? " · docente asignado" : " · docente sin asignar")}

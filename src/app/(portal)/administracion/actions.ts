@@ -78,3 +78,22 @@ export async function publishAssessment(_previous: Feedback, data: FormData): Pr
   revalidatePath("/simulacro");
   return { ok: true, message: "Prueba publicada para los usuarios seleccionados." };
 }
+
+export async function removeDemoAssessment(assessmentId: string): Promise<Feedback> {
+  const { supabase } = await requireRole(["admin"]);
+  if (!uuid.test(assessmentId)) return { ok: false, message: "Selecciona una prueba válida." };
+
+  const { error } = await supabase.rpc("bertel_admin_remove_demo_assessment", { p_assessment: assessmentId });
+  if (error) {
+    if (error.message === "DEMO_ASSESSMENT_NOT_FOUND") {
+      return { ok: false, message: "La prueba de demostración ya no está disponible." };
+    }
+    if (error.code === "PGRST202") {
+      return { ok: false, message: "Aplica la migración 017 en Supabase para habilitar esta acción." };
+    }
+    return { ok: false, message: "No se pudo eliminar la prueba técnica." };
+  }
+
+  for (const path of ["/administracion", "/panel", "/simulacro", "/resultados", "/cursos"]) revalidatePath(path);
+  return { ok: true, message: "Prueba técnica eliminada." };
+}

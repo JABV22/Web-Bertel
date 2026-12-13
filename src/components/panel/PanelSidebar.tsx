@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
   { href: "/panel", label: "Inicio" },
+  { href: "/cursos", label: "Cursos" },
   { href: "/simulacro", label: "Mis pruebas" },
   { href: "/resultados", label: "Resultados" },
   { href: "/mis-datos", label: "Mis datos", studentOnly: true },
