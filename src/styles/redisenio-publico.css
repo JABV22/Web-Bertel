@@ -117,3 +117,15 @@
   --medida: 68ch;
   --perspectiva: 1600px;
 }
+
+.sitio-publico .marca-publica__monograma {
+  flex: none;
+  width: auto;
+  height: 2.25rem;
+}
+
+@media (min-width: 640px) {
+  .sitio-publico .marca-publica__monograma {
+    height: 2.5rem;
+  }
+}
