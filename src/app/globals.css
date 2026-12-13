@@ -3,6 +3,7 @@
 @import "../styles/base.css";
 @import "../styles/publico.css";
 @import "../styles/portal.css";
+@import "../styles/redisenio-publico.css";
 
 /* ============================================================
    PLATAFORMA BERTEL — Tokens del sistema visual
@@ -93,7 +94,7 @@ body {
 }
 
 /* Foco visible y coherente en todo el sistema (PRD §46) */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):where(:not(.sitio-publico *)):focus-visible {
   outline: 2px solid var(--color-bertel-oro);
   outline-offset: 3px;
   border-radius: var(--radius-xs);
