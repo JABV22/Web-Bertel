@@ -5,6 +5,7 @@ import { SESSION_MAX_AGE_SECONDS } from "@/lib/supabase/session";
 // Rutas que requieren autenticación para que el middleware pueda redirigir a ingreso si falta sesión.
 const protectedPaths = [
   "/panel",
+  "/mis-datos",
   "/simulacro",
   "/administracion",
   "/resultados",
@@ -134,6 +135,7 @@ export const config = {
   matcher: [
     "/ingreso",
     "/panel/:path*",
+    "/mis-datos/:path*",
     "/simulacro/:path*",
     "/administracion/:path*",
     "/resultados/:path*",
