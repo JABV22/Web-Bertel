@@ -43,7 +43,7 @@ export default async function AssessmentReviewPage({
           {showKeys ? "Ver preguntas" : "Revisar respuestas correctas"}
         </Link>}
         <Link className="btn btn--sm btn--linea mt-4" href={`/resultados?prueba=${assessment.id}`}>
-          Ver intentos calificados
+          Ver intentos de estudiantes
         </Link>
       </header>
       {assessment.questions.length === 0 ? (
