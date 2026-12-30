@@ -30,7 +30,7 @@ export default function Header() {
         <a className="marca" href="#inicio" onClick={() => setAbierto(false)}>
           <Image src={logo} alt="" width={34} height={34} />
           <span className="marca__texto">
-            Preicfés Bertel<span>Preparación Saber</span>
+            Preicfes Bertel<span>Preparación Saber</span>
           </span>
         </a>
         <nav className="cabecera__nav" aria-label="Principal">

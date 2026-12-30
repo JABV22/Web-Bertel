@@ -17,7 +17,7 @@ export default function IngresoPage() {
           <Link href="/" className="marca acceso__marca">
             <Image src={logo} alt="" width={44} height={44} />
             <span className="marca__texto">
-              Preicfés Bertel<span>Portal académico</span>
+              Preicfes Bertel<span>Portal académico</span>
             </span>
           </Link>
           <h1>Ingresa a tu portal</h1>

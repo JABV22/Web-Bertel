@@ -36,7 +36,7 @@ export function DatosOrganizacion() {
     "@type": "WebSite",
     "@id": `${urlSitio}/#sitio`,
     name: marca.nombre,
-    alternateName: "Preicfés Bertel",
+    alternateName: "Preicfes Bertel",
     url: urlSitio,
     inLanguage: "es-CO",
     publisher: { "@id": datos["@id"] },
