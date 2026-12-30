@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="envoltura">
         <div className="pie__rejilla">
           <div>
-            <p className="pie__marca">Preicfés Bertel</p>
+            <p className="pie__marca">Preicfes Bertel</p>
             <p
               style={{
                 margin: "var(--e3)",
@@ -64,7 +64,7 @@ export default function Footer() {
 
         <div className="pie__legal">
           <span>
-            © <span id="anio">2026</span> Preicfés Bertel. Razón social
+            © <span id="anio">2026</span> Preicfes Bertel. Razón social
             pendiente de confirmar.
           </span>
           <span>Prototipo visual — contenido de demostración.</span>
