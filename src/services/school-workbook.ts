@@ -34,7 +34,7 @@ function addCount(groups: Map<string, { key: CellValue[]; count: number; schools
 
 export async function buildSchoolWorkbook(students: Student[], year: number, filters: [string, string][], generated: string) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Preicfés Bertel";
+  workbook.creator = "Preicfes Bertel";
   const gradeGroups = new Map<string, { key: CellValue[]; count: number; schools: Set<string> }>();
   const gradeOrder = new Map<string, number>();
   const institutionGroups = new Map<string, { key: CellValue[]; count: number; schools: Set<string> }>();

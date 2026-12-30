@@ -7,7 +7,6 @@
  */
 
 export const marca = {
-  /** Grafía en textos. El logotipo conserva su diseño (PREICFÉS). Ver CONF-02. */
   nombre: "Preicfes Bertel",
   nombreCorto: "Bertel",
   lema: "Prepárate hoy para las oportunidades de mañana",

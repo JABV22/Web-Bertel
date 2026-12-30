@@ -16,8 +16,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Preicfés Bertel — Preparación Saber 11",
-    template: "%s · Preicfés Bertel",
+    default: "Preicfes Bertel — Preparación Saber 11",
+    template: "%s · Preicfes Bertel",
   },
   description:
     "Preparación para las pruebas Saber: estudia, practica y comprende tus resultados.",

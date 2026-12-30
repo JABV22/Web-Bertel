@@ -53,7 +53,7 @@ export function PanelSidebar({ isAdmin, isTeacher, isStudent }: { isAdmin: boole
           className="object-contain"
         />
         <span className="marca__texto">
-          Preicfés Bertel
+          Preicfes Bertel
           <span>Portal</span>
         </span>
       </Link>
