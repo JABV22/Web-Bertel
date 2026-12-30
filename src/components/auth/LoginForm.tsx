@@ -8,13 +8,30 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [notice, setNotice] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setNotice("");
     setIsSubmitting(true);
 
     try {
+      if (recovering) {
+        const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: new URL("/auth/confirmar", window.location.origin).href,
+        });
+        if (error && error.status && error.status >= 500) {
+          setError("El servicio de recuperación no está disponible. Intenta más tarde.");
+        } else if (error?.status === 429) {
+          setError("Espera unos minutos antes de solicitar otro enlace.");
+        } else {
+          setNotice("Si el correo está registrado, recibirás un enlace. Ábrelo en este mismo navegador y revisa la carpeta de spam.");
+        }
+        setIsSubmitting(false);
+        return;
+      }
       const { error: authError } = await createClient().auth.signInWithPassword(
         {
           email: email.trim(),
@@ -22,7 +39,9 @@ export function LoginForm() {
         },
       );
       if (authError) {
-        setError("El correo o la contraseña no son correctos.");
+        setError(authError.code === "invalid_credentials"
+          ? "El correo o la contraseña no son correctos."
+          : "No fue posible iniciar sesión. Intenta más tarde o contacta al administrador.");
         setIsSubmitting(false);
         return;
       }
@@ -53,7 +72,7 @@ export function LoginForm() {
         />
       </div>
 
-      <div className="campo">
+      {!recovering && <div className="campo">
         <label
           htmlFor="clave"
         >
@@ -69,7 +88,9 @@ export function LoginForm() {
           onChange={(event) => setPassword(event.target.value)}
           className="entrada"
         />
-      </div>
+      </div>}
+
+      {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
 
       {error && (
         <p
@@ -85,7 +106,17 @@ export function LoginForm() {
         disabled={isSubmitting}
         className="btn w-full"
       >
-        {isSubmitting ? "Ingresando..." : "Ingresar"}
+        {recovering ? (isSubmitting ? "Enviando..." : "Enviar enlace de recuperación") : (isSubmitting ? "Ingresando..." : "Ingresar")}
+      </button>
+
+      <button type="button" disabled={isSubmitting} className="mt-4 w-full underline"
+        onClick={() => {
+          setRecovering(!recovering);
+          setError("");
+          setNotice("");
+          setPassword("");
+        }}>
+        {recovering ? "Volver al ingreso" : "¿Olvidaste tu contraseña?"}
       </button>
 
       <p className="ayuda mt-5 text-center">
