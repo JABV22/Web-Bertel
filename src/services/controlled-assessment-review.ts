@@ -63,6 +63,7 @@ export async function getControlledAssessmentReview(id: string, requestedPage: n
       section: sections.get(row.section_id),
       statement: row.statement,
       prompt: row.prompt,
+      graphics: row.graphics, reading: row.reading, sign: row.sign,
       diagram: row.diagram,
       options: row.options,
       correctOptionId: row.correct_option_id,

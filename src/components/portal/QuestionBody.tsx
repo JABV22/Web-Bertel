@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { renderGraphic, type Graphics } from "./QuestionGraphics";
 import { QuestionImages } from "./QuestionImages";
 
 const points = {
@@ -39,18 +40,61 @@ function Mural() {
     role="img" aria-label="Rectángulo LMTS dividido por ON y por los trazos PQRN y OUVW." />;
 }
 
+function Inventory() {
+  const rows = [
+    ["Ahuyama", "$4.200", "20", "$4.900", "17"],
+    ["Tomate", "$4.300", "12", "$3.655", "13"],
+    ["Papa", "$3.500", "8", "$3.080", "10"],
+    ["Plátano", "$3.200", "15", "$4.000", "12"],
+  ];
+  return <div className="overflow-x-auto">
+    <table className="w-full text-center text-sm [&_td]:border [&_td]:border-borde [&_td]:p-2 [&_th]:border [&_th]:border-borde [&_th]:p-2">
+      <thead className="bg-superficie-alt">
+        <tr><th rowSpan={2}>Producto</th><th colSpan={2}>Semana pasada</th><th colSpan={2}>Semana actual</th></tr>
+        <tr><th>Precio de la libra</th><th>Cantidad de libras vendidas</th><th>Precio actual</th><th>Cantidad en libras disponibles</th></tr>
+      </thead>
+      <tbody>{rows.map(([name, ...values]) => <tr key={name}>
+        <th scope="row">{name}</th>
+        {values.map((value, index) => <td key={index}>{value}</td>)}
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
+export function Graphic({ graphics, index, file }: { graphics?: Graphics; index?: number; file?: string }) {
+  const element = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const container = element.current;
+    if (!container || !graphics) return;
+    container.replaceChildren();
+    renderGraphic(graphics, container, index, file);
+    return () => container.replaceChildren();
+  }, [graphics, index, file]);
+  return graphics ? <div ref={element} className="max-w-full overflow-x-auto" /> : null;
+}
+
 export function QuestionBody({ question }: {
   question: {
     statement: string;
+    graphics?: Graphics;
+    reading?: string;
+    sign?: boolean;
     prompt?: string | null;
-    diagram?: "mural" | null;
+    diagram?: "mural" | "inventory" | null;
     assets: { id: string; asset_url: string; alt_text: string }[];
   };
 }) {
   return <div className="space-y-4 text-[1.1rem] leading-relaxed text-texto-fuerte">
-    <p className="whitespace-pre-wrap break-words">{question.statement}</p>
+    {question.reading && <details open className="rounded-xl border border-borde p-4">
+      <summary className="cursor-pointer font-semibold">Lectura compartida</summary>
+      <p className="mt-3 whitespace-pre-wrap break-words">{question.reading}</p>
+    </details>}
+    <QuestionImages assets={question.assets.filter((asset) => !question.graphics?.figure && !question.graphics?.figures || asset.alt_text.includes("Contexto compartido"))} />
+    <p className={question.sign ? "rounded-xl border-2 border-bertel-azul p-5 text-center font-bold whitespace-pre-wrap" : "whitespace-pre-wrap break-words"}>{question.statement}</p>
+    <Graphic graphics={question.graphics} file={question.assets[0]?.asset_url} />
     {question.diagram === "mural" && <Mural />}
-    <QuestionImages assets={question.assets} />
+    {question.diagram === "inventory" && <Inventory />}
+
     {question.prompt && <p className="whitespace-pre-wrap break-words">{question.prompt}</p>}
   </div>;
 }

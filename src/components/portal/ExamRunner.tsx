@@ -1,7 +1,7 @@
 "use client";
 
 import { optionLetter } from "./QuestionAnswerSummary";
-import { QuestionBody } from "./QuestionBody";
+import { Graphic, QuestionBody } from "./QuestionBody";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -12,8 +12,9 @@ import {
 type ExamQuestion = {
   id: string;
   statement: string;
+  graphics?: import("./QuestionGraphics").Graphics;
   prompt?: string | null;
-  diagram?: "mural" | null;
+  diagram?: "mural" | "inventory" | null;
   assets: Array<{ id: string; asset_url: string; alt_text: string }>;
   selectedOptionId: string | null;
   options: Array<{ id: string; option_text: string; position: number }>;
@@ -207,12 +208,13 @@ export function ExamRunner({
                     <span className="font-semibold text-texto-fuerte">
                       {optionLetter(index)}.
                     </span>
-                    <span className="min-w-0 whitespace-pre-wrap break-words text-base leading-6 text-texto">
+                    <div className="min-w-0 flex-1 whitespace-pre-wrap break-words text-base leading-6 text-texto">
+                      <Graphic graphics={currentQuestion.graphics} index={index} file={currentQuestion.assets[0]?.asset_url} />
                       {option.option_text === optionLetter(index) ? null : option.option_text}
                       {answers.get(currentQuestion.id) === option.id && (
                         <span className="ml-2 font-semibold text-bertel-azul">Respuesta marcada</span>
                       )}
-                    </span>
+                    </div>
                   </label>
                 </li>
               ))}

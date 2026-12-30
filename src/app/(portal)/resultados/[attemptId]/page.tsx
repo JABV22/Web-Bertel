@@ -132,6 +132,7 @@ export default async function AttemptResultPage({
 
                 <QuestionBody question={question} />
                 <ReviewOptions
+                  graphics={question.graphics} file={question.assets[0]?.asset_url}
                   options={question.options}
                   correctOptionId={question.correctOptionId}
                   selectedOptionId={question.selectedOptionId}
