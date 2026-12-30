@@ -1,5 +1,5 @@
 import { ReviewOptions } from "@/components/portal/ReviewOptions";
-import { QuestionImages } from "@/components/portal/QuestionImages";
+import { QuestionBody } from "@/components/portal/QuestionBody";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAttemptResult } from "@/services/assessments";
@@ -129,8 +129,8 @@ export default async function AttemptResultPage({
                   <h3 className="text-base font-bold text-texto-fuerte">Pregunta {question.order}</h3>
                   {question.answerStatus && <span className="pastilla">{question.answerStatus}</span>}
                 </div>
-                <p className="whitespace-pre-wrap break-words text-texto">{question.statement}</p>
-                <QuestionImages assets={question.assets} />
+
+                <QuestionBody question={question} />
                 <ReviewOptions
                   options={question.options}
                   correctOptionId={question.correctOptionId}

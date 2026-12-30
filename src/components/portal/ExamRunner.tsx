@@ -1,7 +1,7 @@
 "use client";
 
-import { describeOption, optionLetter, QuestionAnswerSummary } from "./QuestionAnswerSummary";
-import { QuestionImages } from "./QuestionImages";
+import { optionLetter } from "./QuestionAnswerSummary";
+import { QuestionBody } from "./QuestionBody";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -12,6 +12,8 @@ import {
 type ExamQuestion = {
   id: string;
   statement: string;
+  prompt?: string | null;
+  diagram?: "mural" | null;
   assets: Array<{ id: string; asset_url: string; alt_text: string }>;
   selectedOptionId: string | null;
   options: Array<{ id: string; option_text: string; position: number }>;
@@ -175,34 +177,25 @@ export function ExamRunner({
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <section aria-labelledby="question-title">
-          <p className="mb-4 text-sm font-semibold text-bertel-azul">
+        <section aria-labelledby="question-title" className="min-w-0 rounded-2xl border border-borde bg-superficie p-4 sm:p-7">
+          <h2 id="question-title" className="mb-5 border-b-2 border-bertel-oro pb-3 text-xl font-bold text-texto-fuerte">
             Pregunta {currentIndex + 1} de {questions.length}
-          </p>
-          <h2
-            id="question-title"
-            className="mb-6 text-lg font-semibold leading-7 text-texto-fuerte"
-          >
-            {currentQuestion.statement}
           </h2>
-          <QuestionAnswerSummary
-            selected={describeOption(currentQuestion.options, answers.get(currentQuestion.id), "Sin marcar")}
-          />
-          <QuestionImages assets={currentQuestion.assets} />
-          <fieldset
+          <QuestionBody question={currentQuestion} />
+          <fieldset className="mt-5"
             disabled={
               pendingQuestionId !== null ||
               isSubmitting ||
               remainingSeconds === 0
             }
           >
-            <legend className="sr-only">Selecciona una respuesta</legend>
+            <legend className="mb-3 font-bold text-texto-fuerte">Selecciona una respuesta</legend>
             <ul className="space-y-3">
               {currentQuestion.options.map((option, index) => (
                 <li key={option.id}>
-                  <label className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 hover:border-bertel-azul ${answers.get(currentQuestion.id) === option.id ? "border-bertel-azul bg-superficie-alt" : "border-borde"}`}>
+                  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 hover:border-bertel-azul ${answers.get(currentQuestion.id) === option.id ? "border-bertel-azul bg-superficie-alt" : "border-borde"}`}>
                     <input
-                      className="mt-1 accent-bertel-azul"
+                      className="mt-1 size-5 shrink-0 accent-bertel-azul"
                       type="radio"
                       name={`question-${currentQuestion.id}`}
                       value={option.id}
@@ -214,7 +207,7 @@ export function ExamRunner({
                     <span className="font-semibold text-texto-fuerte">
                       {optionLetter(index)}.
                     </span>
-                    <span className="text-sm leading-6 text-texto">
+                    <span className="min-w-0 whitespace-pre-wrap break-words text-base leading-6 text-texto">
                       {option.option_text === optionLetter(index) ? null : option.option_text}
                       {answers.get(currentQuestion.id) === option.id && (
                         <span className="ml-2 font-semibold text-bertel-azul">Respuesta marcada</span>

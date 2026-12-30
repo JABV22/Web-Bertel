@@ -1,3 +1,4 @@
+import { questionContentForDisplay } from "./question-content";
 import { isTeacherPortal } from "@/services/teacher-supervision";
 import { requireRole } from "@/services/auth";
 
@@ -244,14 +245,6 @@ async function signQuestionImages(
   }));
 }
 
-async function loadQuestionImages(
-  supabase: Awaited<ReturnType<typeof requireRole>>["supabase"],
-  assets: QuestionAsset[],
-) {
-  return (await signQuestionImages(supabase, assets))(assets);
-}
-
-
 const questionContent = `
   id, statement,
   question_options (id, option_text, position),
@@ -291,20 +284,22 @@ export async function getAssessmentForReview(assessmentId: string) {
       question_assets: QuestionAsset[];
     } | null;
   }>;
-  const questions = await Promise.all(rows
+  const assetsFor = await signQuestionImages(supabase, rows.flatMap(({ question }) =>
+    question ? questionContentForDisplay(question).assets : []));
+  const questions = rows
     .toSorted((a, b) => a.question_order - b.question_order)
-    .map(async ({ question, question_order }) => {
+    .map(({ question, question_order }) => {
       if (!question) return null;
 
+      const content = questionContentForDisplay(question);
       return {
         id: question.id,
         order: question_order,
-        statement: question.statement,
+        ...content,
         correctOptionId: keys.get(question.id) ?? null,
-        assets: await loadQuestionImages(supabase, question.question_assets ?? []),
-        options: (question.question_options ?? []).toSorted((a, b) => a.position - b.position),
+        assets: assetsFor(content.assets),
       };
-    }));
+    });
   return { id: data.id, title: data.title, questions: questions.filter((question) => question !== null) };
 }
 
@@ -389,20 +384,24 @@ export async function getAttempt(attemptId: string) {
     savedAnswers.map((answer) => [answer.question_id, answer.selected_option_id]),
   );
 
+  const assetsFor = await signQuestionImages(supabase, assessment.assessment_questions
+    .flatMap(({ question }) => questionContentForDisplay(question).assets));
   return {
     id: data.id,
     status: data.status,
     expiresAt: data.expires_at,
     title: assessment.title,
-    questions: await Promise.all(assessment.assessment_questions
+    questions: assessment.assessment_questions
       .toSorted((left, right) => left.question_order - right.question_order)
-      .map(async ({ question }) => ({
-        id: question.id,
-        statement: question.statement,
-        assets: await loadQuestionImages(supabase, question.question_assets),
-        selectedOptionId: answers.get(question.id) ?? null,
-        options: question.question_options.toSorted((left, right) => left.position - right.position),
-      }))),
+      .map(({ question }) => {
+        const content = questionContentForDisplay(question);
+        return {
+          id: question.id,
+          ...content,
+          assets: assetsFor(content.assets),
+          selectedOptionId: answers.get(question.id) ?? null,
+        };
+      }),
   };
 }
 
@@ -606,11 +605,12 @@ export async function getAttemptResult(attemptId: string) {
   }
   const reviewAvailable = selectionsAvailable;
   const assetsFor = await signQuestionImages(supabase, attempt.assessment.assessment_questions
-    .flatMap(({ question }) => question?.question_assets ?? []));
+    .flatMap(({ question }) => question ? questionContentForDisplay(question).assets : []));
   const questions = attempt.assessment.assessment_questions
     .toSorted((left, right) => left.question_order - right.question_order)
     .flatMap(({ question, question_order }) => {
       if (!question) return [];
+      const content = questionContentForDisplay(question);
       const answer = answersByQuestion.get(question.id);
       const selectedOptionId = answer?.selected_option_id ?? null;
       const correctOptionId = answer?.correct_option_id ?? null;
@@ -620,9 +620,8 @@ export async function getAttemptResult(attemptId: string) {
       return [{
         questionId: question.id,
         order: question_order,
-        statement: question.statement,
-        assets: assetsFor(question.question_assets ?? []),
-        options: question.question_options.toSorted((left, right) => left.position - right.position),
+        ...content,
+        assets: assetsFor(content.assets),
         selectedOptionId,
         correctOptionId,
         answerStatus: !selectedOptionId
