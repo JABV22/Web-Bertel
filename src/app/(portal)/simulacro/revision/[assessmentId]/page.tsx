@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { QuestionImages } from "@/components/portal/QuestionImages";
+import { Graphic, QuestionBody } from "@/components/portal/QuestionBody";
 import { optionLetter } from "@/components/portal/QuestionAnswerSummary";
 import { ReviewOptions } from "@/components/portal/ReviewOptions";
 import { getControlledAssessmentReview } from "@/services/controlled-assessment-review";
@@ -54,14 +54,14 @@ export default async function AssessmentReviewPage({
             <li key={question.id} className="rounded-xl border border-borde bg-superficie p-5 sm:p-6">
               <h2 className="mb-3 text-lg font-bold">Pregunta {question.order}</h2>
               {sections.get(question.id) && <p className="text-sm text-gris-texto">{sections.get(question.id)}</p>}
-              <p className="whitespace-pre-wrap break-words">{question.statement}</p>
-              <QuestionImages assets={question.assets} />
+              <QuestionBody question={question} />
               {!detail || showKeys ? (
-                <ReviewOptions options={question.options} correctOptionId={correct.get(question.id) ?? null} />
+                <ReviewOptions graphics={question.graphics} file={question.assets[0]?.asset_url} options={question.options} correctOptionId={correct.get(question.id) ?? null} />
               ) : <ul className="mt-4 grid gap-2">
                 {question.options.map((option, index) => (
                   <li key={option.id} className="rounded-lg border border-borde px-3 py-2">
                     <strong>{optionLetter(index)}.</strong>
+                    <Graphic graphics={question.graphics} index={index} file={question.assets[0]?.asset_url} />
                     {option.option_text !== optionLetter(index) && ` ${option.option_text}`}
                   </li>
                 ))}

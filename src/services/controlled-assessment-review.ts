@@ -1,3 +1,4 @@
+import { questionContentForDisplay } from "./question-content";
 import "server-only";
 import { requireRole } from "@/services/auth";
 
@@ -40,7 +41,10 @@ export async function getControlledAssessmentReview(id: string, requestedPage: n
   const pageSize = 10;
   const pageCount = Math.max(1, Math.ceil(detail.questions.length / pageSize));
   const page = Math.min(Math.max(1, requestedPage), pageCount);
-  const rows = detail.questions.slice((page - 1) * pageSize, page * pageSize);
+  const rows = detail.questions.slice((page - 1) * pageSize, page * pageSize).map((row) => ({
+    ...row,
+    ...questionContentForDisplay({ ...row, question_options: row.options, question_assets: row.assets }),
+  }));
   const paths = Array.from(new Set(rows.flatMap((row) => row.assets.map(storagePath)).filter((path) => path !== null)));
   const { data: signed } = paths.length
     ? await supabase.storage.from("SIMULACROS").createSignedUrls(paths, 300)
@@ -58,6 +62,9 @@ export async function getControlledAssessmentReview(id: string, requestedPage: n
       order: row.question_order,
       section: sections.get(row.section_id),
       statement: row.statement,
+      prompt: row.prompt,
+      graphics: row.graphics, reading: row.reading, sign: row.sign,
+      diagram: row.diagram,
       options: row.options,
       correctOptionId: row.correct_option_id,
       assets: row.assets

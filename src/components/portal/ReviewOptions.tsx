@@ -1,10 +1,14 @@
+import { Graphic } from "./QuestionBody";
+import type { Graphics } from "./QuestionGraphics";
 import { optionLetter } from "./QuestionAnswerSummary";
 
 export function ReviewOptions({
-  options,
+  options, graphics, file,
   correctOptionId,
   selectedOptionId,
 }: {
+  graphics?: Graphics;
+  file?: string;
   options: readonly { id: string; option_text: string }[];
   correctOptionId: string | null;
   selectedOptionId?: string | null;
@@ -13,7 +17,7 @@ export function ReviewOptions({
 
   return (
     <>
-      <ul className="mt-4 grid gap-2">
+      <ul className="mt-4 grid grid-cols-1 gap-2">
         {options.map((option, index) => {
           const letter = optionLetter(index);
           const selected = option.id === selectedOptionId;
@@ -23,10 +27,11 @@ export function ReviewOptions({
               key={option.id}
               className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-3 py-2 ${correct ? "border-exito bg-exito/10" : selected ? "border-bertel-azul bg-superficie-alt" : "border-borde"}`}
             >
-              <span className="min-w-0 whitespace-pre-wrap break-words">
+              <div className="w-full min-w-0 whitespace-pre-wrap break-words">
                 <strong>{letter}.</strong>
                 {option.option_text !== letter && ` ${option.option_text}`}
-              </span>
+                <Graphic graphics={graphics} index={index} file={file} />
+              </div>
               {(selected || correct) && (
                 <span className="flex flex-wrap gap-2">
                   {selected && (
