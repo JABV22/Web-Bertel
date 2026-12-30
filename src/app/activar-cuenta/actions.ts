@@ -14,7 +14,7 @@ export async function activateAccount(
   }
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { message: "No fue posible guardar la contrase\u00f1a. Comprueba que tu invitaci\u00f3n siga vigente." };
+  if (error) return { message: "No fue posible guardar la contraseña. Comprueba que el enlace siga vigente y usa una contraseña nueva." };
   await supabase.auth.signOut({ scope: "local" });
   redirect("/ingreso");
 }

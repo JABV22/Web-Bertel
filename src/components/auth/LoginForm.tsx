@@ -2,19 +2,33 @@
 
 import { type FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { requestAdminRecovery } from "@/app/ingreso/recovery";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [notice, setNotice] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setNotice("");
     setIsSubmitting(true);
 
     try {
+      if (recovering) {
+        const accepted = await requestAdminRecovery(email);
+        if (!accepted) {
+          setError("El servicio de recuperación no está disponible. Intenta más tarde.");
+        } else {
+          setNotice("Si el correo pertenece a un administrador activo, recibirás un enlace. Ábrelo en este mismo navegador y revisa la carpeta de spam.");
+        }
+        setIsSubmitting(false);
+        return;
+      }
       const { error: authError } = await createClient().auth.signInWithPassword(
         {
           email: email.trim(),
@@ -22,7 +36,9 @@ export function LoginForm() {
         },
       );
       if (authError) {
-        setError("El correo o la contraseña no son correctos.");
+        setError(authError.code === "invalid_credentials"
+          ? "El correo o la contraseña no son correctos."
+          : "No fue posible iniciar sesión. Intenta más tarde o contacta al administrador.");
         setIsSubmitting(false);
         return;
       }
@@ -53,7 +69,7 @@ export function LoginForm() {
         />
       </div>
 
-      <div className="campo">
+      {!recovering && <div className="campo">
         <label
           htmlFor="clave"
         >
@@ -69,7 +85,9 @@ export function LoginForm() {
           onChange={(event) => setPassword(event.target.value)}
           className="entrada"
         />
-      </div>
+      </div>}
+
+      {notice && <p role="status" className="mb-4 text-sm">{notice}</p>}
 
       {error && (
         <p
@@ -85,7 +103,17 @@ export function LoginForm() {
         disabled={isSubmitting}
         className="btn w-full"
       >
-        {isSubmitting ? "Ingresando..." : "Ingresar"}
+        {recovering ? (isSubmitting ? "Enviando..." : "Enviar enlace de recuperación") : (isSubmitting ? "Ingresando..." : "Ingresar")}
+      </button>
+
+      <button type="button" disabled={isSubmitting} className="mt-4 w-full underline"
+        onClick={() => {
+          setRecovering(!recovering);
+          setError("");
+          setNotice("");
+          setPassword("");
+        }}>
+        {recovering ? "Volver al ingreso" : "Recuperar acceso de administrador"}
       </button>
 
       <p className="ayuda mt-5 text-center">
