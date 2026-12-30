@@ -15,7 +15,16 @@ export async function GET(request: Request) {
         ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" })
         : null;
     destination.searchParams.set("modo", "recuperar");
-    if (!result || result.error) destination.searchParams.set("error", "recuperacion");
+    const user = result?.data?.user;
+    if (user && !result.error) {
+      const [profile, roles] = await Promise.all([
+        supabase.from("profiles").select("status").eq("id", user.id).maybeSingle(),
+        supabase.from("user_roles").select("roles!inner(name)").eq("user_id", user.id).eq("roles.name", "admin"),
+      ]);
+      if (profile.data?.status === "active" && roles.data?.length) return NextResponse.redirect(destination);
+      await supabase.auth.signOut({ scope: "local" });
+    }
+    destination.searchParams.set("error", "recuperacion");
     return NextResponse.redirect(destination);
   }
 

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { requestAdminRecovery } from "@/app/ingreso/recovery";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -19,15 +20,11 @@ export function LoginForm() {
 
     try {
       if (recovering) {
-        const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: new URL("/auth/confirmar", window.location.origin).href,
-        });
-        if (error && error.status && error.status >= 500) {
+        const accepted = await requestAdminRecovery(email);
+        if (!accepted) {
           setError("El servicio de recuperación no está disponible. Intenta más tarde.");
-        } else if (error?.status === 429) {
-          setError("Espera unos minutos antes de solicitar otro enlace.");
         } else {
-          setNotice("Si el correo está registrado, recibirás un enlace. Ábrelo en este mismo navegador y revisa la carpeta de spam.");
+          setNotice("Si el correo pertenece a un administrador activo, recibirás un enlace. Ábrelo en este mismo navegador y revisa la carpeta de spam.");
         }
         setIsSubmitting(false);
         return;
@@ -116,7 +113,7 @@ export function LoginForm() {
           setNotice("");
           setPassword("");
         }}>
-        {recovering ? "Volver al ingreso" : "¿Olvidaste tu contraseña?"}
+        {recovering ? "Volver al ingreso" : "Recuperar acceso de administrador"}
       </button>
 
       <p className="ayuda mt-5 text-center">
