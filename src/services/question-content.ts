@@ -1,6 +1,7 @@
 import "server-only";
 import simulacro3 from "./simulacro-3.json";
 import simulacro4 from "./simulacro-4.json";
+import simulacro5 from "./simulacro-5.json";
 import type { Graphics } from "@/components/portal/QuestionGraphics";
 
 type Converted = Graphics & {
@@ -14,7 +15,7 @@ type Converted = Graphics & {
   letters: string[];
   sign?: boolean;
 };
-const converted: Record<string, Converted> = { ...simulacro3, ...simulacro4 };
+const converted: Record<string, Converted> = { ...simulacro3, ...simulacro4, ...simulacro5 };
 
 type Question = {
   id: string;
