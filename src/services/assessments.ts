@@ -39,6 +39,18 @@ function displayStatus(assessment: { id: string; status: string }, visibility: R
   return visibility[assessment.id] ?? "unknown";
 }
 
+function assessmentDescription(assessment: { id: string; description: string | null }) {
+  if (assessment.id === "4c7e9573-4f02-5a21-868b-e29a9eaa8008" &&
+      assessment.description === "Importación visual por pregunta. Sesión 1: 120 preguntas con sus recursos y claves de respuesta suministradas.") {
+    return "Sesión 1. Incluye 120 preguntas con sus recursos y claves de respuesta.";
+  }
+  if (assessment.id === "82480b46-af91-5a68-a57e-628ee5ec08de" &&
+      assessment.description === "Importación visual por pregunta. Sesión 2: 134 preguntas con sus recursos y 133 claves. Pregunta 49 pendiente de clave y revisión editorial.") {
+    return "Sesión 2. Incluye 134 preguntas con sus recursos y claves de respuesta.";
+  }
+  return assessment.description;
+}
+
 export async function getAvailableAssessments() {
   const { supabase, roles } = await requireRole([
     "estudiante",
@@ -74,7 +86,7 @@ export async function getAvailableAssessments() {
       return {
         id: assessment.id,
         title: assessmentTitle(assessment.title),
-        description: assessment.description,
+        description: assessmentDescription(assessment),
         durationMinutes: assessment.duration_minutes,
         status: displayStatus(assessment, visibility),
         canReview: roles.includes("admin") || (roles.includes("profesor") && reviewPermissions?.has(assessment.id) === true),
@@ -153,7 +165,7 @@ export async function getPanelAssessments() {
     return {
       id: assessment.id,
       title: assessmentTitle(assessment.title),
-      description: assessment.description,
+      description: assessmentDescription(assessment),
       durationMinutes: assessment.duration_minutes,
       assessmentStatus: assessment.status,
       displayStatus: displayStatus(assessment, visibility),
@@ -193,7 +205,7 @@ export async function getAdminAssessments() {
   return (data ?? []).map((assessment) => ({
     id: assessment.id,
     title: assessmentTitle(assessment.title),
-    description: assessment.description,
+    description: assessmentDescription(assessment),
     durationMinutes: assessment.duration_minutes,
     status: assessment.status,
     displayStatus: displayStatus(assessment, visibility),
