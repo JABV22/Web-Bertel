@@ -67,3 +67,18 @@ export async function deleteAssessmentAttempt(assessment: string, user: string, 
   revalidatePath("/panel");
   return { ok: true, message: "Intento eliminado." };
 }
+
+export async function reviewAssessmentResult(
+  assessment: string, user: string, attempt: string, reviewed: boolean,
+): Promise<Feedback> {
+  const { supabase } = await requireRole(["admin"]);
+  if (![assessment, user, attempt].every((id) => uuid.test(id)) || typeof reviewed !== "boolean") {
+    return { ok: false, message: "Selecciona un intento válido." };
+  }
+  const { error } = await supabase.rpc("bertel_admin_review_result", {
+    p_assessment: assessment, p_student: user, p_attempt: attempt, p_reviewed: reviewed,
+  });
+  if (error) return { ok: false, message: "No se pudo actualizar el estado de revisión." };
+  revalidatePath("/resultados");
+  return { ok: true, message: reviewed ? "Resultado revisado." : "Resultado pendiente de revisión." };
+}
