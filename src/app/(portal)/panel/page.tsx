@@ -117,7 +117,7 @@ export default async function PanelPage() {
   });
 
   const availableCount = assessments.filter(
-    (assessment) => assessment.assessmentStatus === "published" && assessment.accessEnabled && assessment.questionCount > 0,
+    (assessment) => assessment.displayStatus === "published" && assessment.accessEnabled && assessment.questionCount > 0,
   ).length;
   const lastScore = recentResults[0]?.score;
   return (

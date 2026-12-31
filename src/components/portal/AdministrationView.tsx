@@ -1,3 +1,4 @@
+import { statusLabels } from "@/lib/assessment-status";
 import { RemoveDemoAssessmentForm } from "./RemoveDemoAssessmentForm";
 import { DraftForm } from "./AssessmentAdminForms";
 import Link from "next/link";
@@ -8,13 +9,8 @@ type AdminAssessment = {
   description: string | null;
   durationMinutes: number;
   status: string;
+  displayStatus: string;
   questionCount: number;
-};
-
-const statusLabels: Record<string, string> = {
-  draft: "Borrador",
-  published: "Publicada",
-  closed: "Cerrada",
 };
 
 export function AdministrationView({
@@ -74,8 +70,8 @@ export function AdministrationView({
                 <td>{assessment.questionCount}</td>
                 <td>{assessment.durationMinutes} min</td>
                 <td>
-                  <span className={`pastilla ${assessment.status === "published" ? "pastilla--exito" : ""}`}>
-                    {statusLabels[assessment.status] ?? assessment.status}
+                  <span className={`pastilla ${assessment.displayStatus === "published" ? "pastilla--exito" : ""}`}>
+                    {statusLabels[assessment.displayStatus] ?? assessment.displayStatus}
                   </span>
                 </td>
                 <td>
