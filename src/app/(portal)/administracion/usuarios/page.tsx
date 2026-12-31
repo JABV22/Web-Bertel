@@ -38,7 +38,6 @@ export default async function AdminUsersPage({
     <>
       <PortalTopbar title="Usuarios" initials="AD" />
       <main className="contenido" id="principal">
-        <Link href="/administracion" className="mb-5 inline-block font-semibold text-bertel-azul">Volver a Administración</Link>
         {error ? (
           <p role="alert">
             {error.code === "PGRST202" ? "Aplica la migración 008 en Supabase para habilitar la gestión de usuarios." : "No se pudo cargar el listado de usuarios."}

@@ -38,7 +38,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   } catch {
     return <main id="principal" className="contenido"><h1>Estudiantes</h1>
       <p role="alert">No se pudo cargar el módulo. Comprueba que la migración escolar esté aplicada e inténtalo de nuevo.</p>
-      <Link href="/administracion">Volver a Administración</Link></main>;
+    </main>;
   }
   if (rowId && !listing.rows[0]) notFound();
   const query = new URLSearchParams({ year: String(year), ...filters });
@@ -49,9 +49,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const effective = Number(today.slice(0, 4)) === year ? today : year + "-01-01";
   return (
     <main id="principal" className="contenido">
-      <Link className="font-semibold text-bertel-azul" href={editing ? studentsPath + "?year=" + year : "/administracion"}>
-        {editing ? "Volver a Estudiantes" : "Volver a Administración"}
-      </Link>
       <header className="my-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{registering ? "Registrar estudiante" : editing ? mode === "school" ? "Actualizar información escolar" : "Editar estudiante" : "Estudiantes"}</h1>
         {!editing && <Link className="btn" href={studentsPath + "?modo=registrar&year=" + year}>Registrar estudiante</Link>}

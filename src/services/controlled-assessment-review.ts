@@ -1,3 +1,4 @@
+import { assessmentTitle } from "@/lib/assessment-title";
 import { questionContentForDisplay } from "./question-content";
 import "server-only";
 import { requireRole } from "@/services/auth";
@@ -54,7 +55,7 @@ export async function getControlledAssessmentReview(id: string, requestedPage: n
 
   return {
     id: detail.id,
-    title: detail.title,
+    title: assessmentTitle(detail.title),
     page,
     pageCount,
     questions: rows.map((row) => ({

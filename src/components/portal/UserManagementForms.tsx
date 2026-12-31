@@ -1,5 +1,6 @@
 "use client";
 
+import { assessmentTitle } from "@/lib/assessment-title";
 import { useActionState } from "react";
 import { isInternalCourse } from "@/lib/course-catalog";
 import { registerUser, updateUserAccess } from "@/app/(portal)/administracion/usuarios/actions";
@@ -118,7 +119,7 @@ export function UserManagementForms({ userId, roles, canChangeRole, access, revi
                   <option value="">Selecciona un simulacro</option>
                   {access.assessments.map((test) => (
                     <option key={test.id} value={test.id}>
-                      {test.title} · {reviewable.includes(test.id) ? "permitido" : "sin permiso"}
+                      {assessmentTitle(test.title)} · {reviewable.includes(test.id) ? "permitido" : "sin permiso"}
                     </option>
                   ))}
                 </select>
@@ -140,7 +141,7 @@ export function UserManagementForms({ userId, roles, canChangeRole, access, revi
             <option value="">Selecciona un simulacro</option>
             {access.assessments.map((test) => (
               <option key={test.id} value={test.id}>
-                {test.title} · {(teacher && !student ? test.reviewEnabled : test.enabled) ? "habilitado" : "deshabilitado"}
+                {assessmentTitle(test.title)} · {(teacher && !student ? test.reviewEnabled : test.enabled) ? "habilitado" : "deshabilitado"}
                 {test.status !== "published" && " · sin publicar"}
               </option>
             ))}
