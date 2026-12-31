@@ -26,6 +26,17 @@ async function getTeacherPreviewPermissions(supabase: Awaited<ReturnType<typeof 
   return new Set<string>((data ?? []).map((row: { id: string }) => row.id));
 }
 
+async function getPublicationVisibility(supabase: Awaited<ReturnType<typeof requireRole>>["supabase"]) {
+  const { data, error } = await supabase.rpc("bertel_admin_publication_visibility");
+  if (error && error.code !== "PGRST202") throw new Error("No fue posible verificar la visibilidad de las pruebas.");
+  return (data ?? {}) as Record<string, string>;
+}
+
+function displayStatus(assessment: { id: string; status: string }, visibility: Record<string, string> | null) {
+  if (!visibility || assessment.status !== "published") return assessment.status;
+  return visibility[assessment.id] ?? "unknown";
+}
+
 export async function getAvailableAssessments() {
   const { supabase, roles } = await requireRole([
     "estudiante",
@@ -41,10 +52,11 @@ export async function getAvailableAssessments() {
     query = query.eq("status", "published");
   }
 
-  const [{ data, error }, enabled, reviewPermissions] = await Promise.all([
+  const [{ data, error }, enabled, reviewPermissions, visibility] = await Promise.all([
     query,
     getEnabledAssessments(supabase),
     roles.includes("profesor") && !roles.includes("admin") ? getTeacherPreviewPermissions(supabase) : null,
+    roles.includes("admin") ? getPublicationVisibility(supabase) : null,
   ]);
   if (error) throw new Error("No fue posible cargar las evaluaciones disponibles.");
 
@@ -62,7 +74,7 @@ export async function getAvailableAssessments() {
         title: assessmentTitle(assessment.title),
         description: assessment.description,
         durationMinutes: assessment.duration_minutes,
-        status: assessment.status,
+        status: displayStatus(assessment, visibility),
         canReview: roles.includes("admin") || (roles.includes("profesor") && reviewPermissions?.has(assessment.id) === true),
         canStart: canStart && (admin || !attempt?.attempt_id || attempt.retry_granted),
         activeAttemptId: canStart && attempt?.attempt_status === "en_progreso" ? attempt.attempt_id : null,
@@ -94,9 +106,10 @@ export async function getPanelAssessments() {
     assessmentsQuery = assessmentsQuery.eq("status", "published");
   }
 
-  const [{ data: assessments, error: assessmentsError }, enabled] = await Promise.all([
+  const [{ data: assessments, error: assessmentsError }, enabled, visibility] = await Promise.all([
     assessmentsQuery,
     getEnabledAssessments(supabase),
+    roles.includes("admin") ? getPublicationVisibility(supabase) : null,
   ]);
 
   if (assessmentsError) {
@@ -141,6 +154,7 @@ export async function getPanelAssessments() {
       description: assessment.description,
       durationMinutes: assessment.duration_minutes,
       assessmentStatus: assessment.status,
+      displayStatus: displayStatus(assessment, visibility),
       questionCount: new Set(
         (assessment.assessment_questions ?? []).map(
           (question) => question.question_id,
@@ -173,12 +187,14 @@ export async function getAdminAssessments() {
 
   if (error) throw new Error("No fue posible cargar las evaluaciones.");
 
+  const visibility = await getPublicationVisibility(supabase);
   return (data ?? []).map((assessment) => ({
     id: assessment.id,
     title: assessmentTitle(assessment.title),
     description: assessment.description,
     durationMinutes: assessment.duration_minutes,
     status: assessment.status,
+    displayStatus: displayStatus(assessment, visibility),
     questionCount: new Set(
       (assessment.assessment_questions ?? []).map((item) => item.question_id),
     ).size,

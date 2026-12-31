@@ -1,5 +1,6 @@
 "use client";
 
+import { statusLabels } from "@/lib/assessment-status";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -62,7 +63,7 @@ export function AssessmentList({ assessments }: { assessments: Assessment[] }) {
                 <h2 className="font-semibold text-texto-fuerte">{assessment.title}</h2>
                 {assessment.description && <p className="mt-1 text-sm text-gris-texto">{assessment.description}</p>}
                 <p className="mt-2 text-xs text-gris-texto">
-                  {assessment.questionCount} preguntas · {assessment.durationMinutes} minutos · {{ draft: "Borrador", published: "Publicada", closed: "Cerrada" }[assessment.status] ?? assessment.status}
+                  {assessment.questionCount} preguntas · {assessment.durationMinutes} minutos · {statusLabels[assessment.status] ?? assessment.status}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">

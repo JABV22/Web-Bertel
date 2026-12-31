@@ -14,12 +14,12 @@ export default async function AdministracionPage({
 }) {
   const [assessments, filters] = await Promise.all([getAdminAssessments(), searchParams]);
   const search = typeof filters.q === "string" ? filters.q.trim() : "";
-  const status = typeof filters.estado === "string" && ["draft", "published", "closed"].includes(filters.estado)
+  const status = typeof filters.estado === "string" && ["draft", "published", "closed", "admin_only", "students_only", "unknown"].includes(filters.estado)
     ? filters.estado
     : "";
   const normalize = (value: string) => value.toLocaleLowerCase("es").normalize("NFD").replace(/\p{Diacritic}/gu, "");
   const filtered = assessments.filter((assessment) =>
-    (!status || assessment.status === status) &&
+    (!status || assessment.displayStatus === status) &&
     (!search || normalize(assessment.title).includes(normalize(search)))
   );
 
