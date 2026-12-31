@@ -33,7 +33,9 @@ async function getPublicationVisibility(supabase: Awaited<ReturnType<typeof requ
 }
 
 function displayStatus(assessment: { id: string; status: string }, visibility: Record<string, string> | null) {
-  if (!visibility || assessment.status !== "published") return assessment.status;
+  if (!visibility) return assessment.status;
+  if (assessment.status === "draft") return "admin_only";
+  if (assessment.status !== "published") return assessment.status;
   return visibility[assessment.id] ?? "unknown";
 }
 

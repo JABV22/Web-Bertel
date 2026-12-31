@@ -19,7 +19,7 @@ export default async function AdministracionPage({
     : "";
   const normalize = (value: string) => value.toLocaleLowerCase("es").normalize("NFD").replace(/\p{Diacritic}/gu, "");
   const filtered = assessments.filter((assessment) =>
-    (!status || assessment.displayStatus === status) &&
+    (!status || (status === "draft" ? assessment.status === "draft" : assessment.displayStatus === status)) &&
     (!search || normalize(assessment.title).includes(normalize(search)))
   );
 

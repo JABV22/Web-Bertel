@@ -1,3 +1,4 @@
+import { statusLabels } from "@/lib/assessment-status";
 import { isInternalCourse } from "@/lib/course-catalog";
 import Link from "next/link";
 import { AdminDashboard } from "@/components/portal/AdminDashboard";
@@ -83,9 +84,7 @@ export default async function PanelPage() {
           : isCompleted
             ? "Finalizada"
             : isUnpublished
-              ? assessment.assessmentStatus === "draft"
-                ? "Borrador"
-                : "Cerrada"
+              ? statusLabels[assessment.displayStatus] ?? assessment.displayStatus
               : !hasQuestions
                 ? "Sin preguntas"
                 : canStart ? "Disponible" : !assessment.accessEnabled ? "Acceso deshabilitado" : "Solo lectura",
