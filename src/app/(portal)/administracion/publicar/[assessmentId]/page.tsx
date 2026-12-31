@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { assessmentTitle } from "@/lib/assessment-title";
 import { notFound } from "next/navigation";
 import { PublishForm, type PublicationRecipient } from "@/components/portal/AssessmentAdminForms";
 import { requireRole } from "@/services/auth";
@@ -18,8 +18,7 @@ export default async function PublicationPage({ params }: { params: Promise<{ as
 
   return (
     <main id="principal" className="contenido">
-      <Link href="/administracion" className="font-semibold text-bertel-azul">Volver a Administración</Link>
-      <h1 className="my-4">Publicar {assessment.data.title}</h1>
+      <h1 className="my-4">Publicar {assessmentTitle(assessment.data.title)}</h1>
       {assessment.data.status !== "draft" ? <p>Esta prueba ya no está en borrador.</p>
         : directory.error ? <p role="alert">No se pudo cargar la lista de destinatarios. Verifica que la migración de publicación esté aplicada.</p>
         : <PublishForm assessmentId={assessmentId} recipients={(directory.data ?? []) as PublicationRecipient[]} />}

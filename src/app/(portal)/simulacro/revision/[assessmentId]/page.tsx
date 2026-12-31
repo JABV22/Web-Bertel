@@ -33,9 +33,6 @@ export default async function AssessmentReviewPage({
 
   return (
     <main id="principal" className="contenido">
-      <Link className="text-sm font-semibold text-bertel-azul hover:underline" href={detail ? "/administracion" : `/simulacro#prueba-${assessment.id}`}>
-        {detail ? "Volver a Administración" : "Volver a Mis pruebas"}
-      </Link>
       <header className="my-6 border-b border-borde pb-5">
         <p className="text-sm text-gris-texto">Revisión de la prueba</p>
         <h1>{assessment.title}</h1>

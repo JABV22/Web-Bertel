@@ -1,3 +1,4 @@
+import { assessmentTitle } from "@/lib/assessment-title";
 import { questionContentForDisplay } from "./question-content";
 import { isTeacherPortal } from "@/services/teacher-supervision";
 import { requireRole } from "@/services/auth";
@@ -58,7 +59,7 @@ export async function getAvailableAssessments() {
       const canStart = admin || (student && (enabled === null || enabled.has(assessment.id)));
       return {
         id: assessment.id,
-        title: assessment.title,
+        title: assessmentTitle(assessment.title),
         description: assessment.description,
         durationMinutes: assessment.duration_minutes,
         status: assessment.status,
@@ -136,7 +137,7 @@ export async function getPanelAssessments() {
 
     return {
       id: assessment.id,
-      title: assessment.title,
+      title: assessmentTitle(assessment.title),
       description: assessment.description,
       durationMinutes: assessment.duration_minutes,
       assessmentStatus: assessment.status,
@@ -174,7 +175,7 @@ export async function getAdminAssessments() {
 
   return (data ?? []).map((assessment) => ({
     id: assessment.id,
-    title: assessment.title,
+    title: assessmentTitle(assessment.title),
     description: assessment.description,
     durationMinutes: assessment.duration_minutes,
     status: assessment.status,
@@ -300,7 +301,7 @@ export async function getAssessmentForReview(assessmentId: string) {
         assets: assetsFor(content.assets),
       };
     });
-  return { id: data.id, title: data.title, questions: questions.filter((question) => question !== null) };
+  return { id: data.id, title: assessmentTitle(data.title), questions: questions.filter((question) => question !== null) };
 }
 
 function loadSavedAnswers(supabase: Awaited<ReturnType<typeof requireRole>>["supabase"], attemptId: string) {
@@ -390,7 +391,7 @@ export async function getAttempt(attemptId: string) {
     id: data.id,
     status: data.status,
     expiresAt: data.expires_at,
-    title: assessment.title,
+    title: assessmentTitle(assessment.title),
     questions: assessment.assessment_questions
       .toSorted((left, right) => left.question_order - right.question_order)
       .map(({ question }) => {
@@ -448,7 +449,7 @@ export async function getAssessmentResults({ ownOnly = false, assessmentId }: { 
     return {
       id: row.id,
       attemptId: attempt.id,
-      title: attempt.assessment.title,
+      title: assessmentTitle(attempt.assessment.title),
       score: row.total_score,
       correct: row.correct_count,
       incorrect: row.incorrect_count,
@@ -558,7 +559,7 @@ export async function getAttemptResult(attemptId: string) {
         id: attempt.id,
         status: "enviado" as const,
         submittedAt: attempt.submitted_at,
-        title: attempt.assessment.title,
+        title: assessmentTitle(attempt.assessment.title),
         score: null,
         correct: null,
         incorrect: null,
@@ -637,7 +638,7 @@ export async function getAttemptResult(attemptId: string) {
     studentId: attempt.student_id,
     status: "clasificado" as const,
     submittedAt: attempt.submitted_at,
-    title: attempt.assessment.title,
+    title: assessmentTitle(attempt.assessment.title),
     score: attempt.result.total_score,
     correct: attempt.result.correct_count,
     incorrect: attempt.result.incorrect_count,

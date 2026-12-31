@@ -1,3 +1,4 @@
+import { assessmentTitle } from "@/lib/assessment-title";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteAttemptForm } from "@/components/portal/DeleteAttemptForm";
@@ -61,10 +62,9 @@ export default async function AssessmentAccessPage({ params, searchParams }: {
         .some((item) => item.id === assessmentId && item.enabled) ?? false;
 
   return <main id="principal" className="contenido">
-    <Link className="font-semibold text-bertel-azul" href="/administracion">Volver a Administración</Link>
     <header className="my-6">
       <h1 className="text-2xl font-bold">Gestionar accesos</h1>
-      <p className="mt-2">{test.data.title}</p>
+      <p className="mt-2">{assessmentTitle(test.data.title)}</p>
     </header>
     {test.data.status !== "published" ? <p>Publica la prueba para gestionar sus accesos.</p> :
       directoryError ? <p role="alert">No se pudo cargar el listado de usuarios.</p> : <>

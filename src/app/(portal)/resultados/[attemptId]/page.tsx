@@ -18,12 +18,6 @@ export default async function AttemptResultPage({
   if (result.status === "enviado") {
     return (
       <main id="principal" className="contenido">
-        <Link
-          className="mb-6 inline-block text-sm font-semibold text-bertel-azul hover:underline"
-          href="/resultados"
-        >
-          Volver a resultados
-        </Link>
         <header className="mb-8 border-b border-borde pb-5">
           <p className="text-sm text-gris-texto">Entrega recibida</p>
           <h1 className="mt-2 text-2xl font-bold text-texto-fuerte">
@@ -55,12 +49,6 @@ export default async function AttemptResultPage({
 
   return (
     <main id="principal" className="contenido">
-      <Link
-        className="mb-6 inline-block text-sm font-semibold text-bertel-azul hover:underline"
-        href="/resultados"
-      >
-        Volver a resultados
-      </Link>
       <header className="mb-8 border-b border-borde pb-5">
         <p className="text-sm text-gris-texto">
           Resultado · puntaje estimado
