@@ -1,10 +1,12 @@
 import "server-only";
-import bank from "./simulacro-3.json";
+import simulacro3 from "./simulacro-3.json";
+import simulacro4 from "./simulacro-4.json";
 import type { Graphics } from "@/components/portal/QuestionGraphics";
 
 type Converted = Graphics & {
   asset: string;
   readingId?: string;
+  extraReadingId?: string;
   reading?: string;
   statement: string;
   prompt?: string;
@@ -12,7 +14,7 @@ type Converted = Graphics & {
   letters: string[];
   sign?: boolean;
 };
-const converted: Record<string, Converted> = bank;
+const converted: Record<string, Converted> = { ...simulacro3, ...simulacro4 };
 
 type Question = {
   id: string;
@@ -92,8 +94,9 @@ export function questionContentForDisplay(question: Question) {
   const options = [...(question.question_options ?? [])].sort((a, b) => a.position - b.position);
   const assets = question.question_assets ?? [];
   const item = converted[question.id];
-  if (item && assets.length === (item.readingId ? 2 : 1)
+  if (item && assets.length === 1 + Number(!!item.readingId) + Number(!!item.extraReadingId)
     && assets.some((asset) => asset.id === item.asset)
+    && (!item.extraReadingId || assets.some((asset) => asset.id === item.extraReadingId))
     && (!item.readingId || assets.some((asset) => asset.id === item.readingId))
     && options.length === item.options.length
     && options.every((option, index) => option.position === index + 1 && option.option_text === item.letters[index])) {
@@ -101,6 +104,7 @@ export function questionContentForDisplay(question: Question) {
       figures, figure, tables, arrows, train } = item;
     const graphics = { table, chart, boxes, polygons, package: packet, speeds, figures, figure, tables, arrows, train };
     const resources = assets.filter((asset) => asset.id === item.asset ? !!(figure || figures) : !reading && !sign && item.letters.length !== 7);
+    if (figure || figures) resources.sort((a, b) => Number(b.id === item.asset) - Number(a.id === item.asset));
     return {
       statement, prompt, reading, sign, graphics, diagram: null,
       options: options.map((option, index) => ({ ...option, option_text: item.options[index] })),
